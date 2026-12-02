@@ -1421,6 +1421,40 @@ body:not(.wbonly) .wb-refin{display:none}
 .wbrc .sum{font-weight:700;color:#fff;border-top:1px solid rgba(255,255,255,.15);margin-top:4px;padding-top:8px}
 
 .rollen.two .rolle{min-height:300px}
+.wbfx{display:none;margin-top:14px;padding:14px 16px 6px;border-radius:16px;background:linear-gradient(160deg,rgba(0,158,227,.18),rgba(0,50,91,.35));border:1px solid rgba(120,200,240,.28);animation:wbfxIn .45s ease}
+.wbfx.on{display:block}
+.wbfx-k{font:700 11px/1 var(--sans);letter-spacing:.14em;text-transform:uppercase;color:#7fd0f5;margin-bottom:10px}
+.wbfx p{margin:0 0 10px!important;font:400 15px/1.45 var(--sans);color:#e6f3fb}
+.wbfx p b{color:#fff;font-weight:700}
+@keyframes wbfxIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* Arbeitsblatt: eine Karte pro Seite */
+#wb .wbpg-off{display:none}
+#wb .wb-in{padding-bottom:180px}
+#wb .wbpg-in-r{animation:wbpgR .35s ease}
+#wb .wbpg-in-l{animation:wbpgL .35s ease}
+@keyframes wbpgR{from{opacity:0;transform:translateX(40px)}to{opacity:1;transform:none}}
+@keyframes wbpgL{from{opacity:0;transform:translateX(-40px)}to{opacity:1;transform:none}}
+#wbPg{max-width:608px;margin:0 auto 10px}
+.wbpg-dots{display:flex;gap:4px;margin-bottom:10px}
+.wbpg-dots i{flex:1;height:4px;border-radius:2px;background:rgba(255,255,255,.16);cursor:pointer}
+.wbpg-dots i.done{background:rgba(51,184,240,.55)}
+.wbpg-dots i.on{background:#33B8F0}
+.wbpg-row{display:flex;align-items:center;gap:10px}
+.wbpg-row button{height:46px;border-radius:999px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.16);color:#fff;font:700 16px var(--sans)}
+#wbPrev{width:46px;font-size:24px}
+#wbPrev:disabled{opacity:.3}
+#wbNext{padding:0 20px;background:rgba(51,184,240,.22);border-color:rgba(51,184,240,.5)}
+.wbpg-lbl{flex:1;min-width:0;text-align:center;display:flex;flex-direction:column;gap:2px}
+.wbpg-lbl b{font:700 13px var(--sans);color:#7fd0f5}
+.wbpg-lbl span{font:500 13px var(--sans);color:rgba(255,255,255,.75);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wb-bar .wb-pdf{height:46px;font-size:16px}
+.wb-bar{background:linear-gradient(180deg,rgba(5,9,15,0),rgba(5,9,15,.95) 25%)!important}
+
+.wbfx.sm{margin-top:10px;padding:10px 12px 2px}
+.wbfx.sm .wbfx-k{display:none}
+.wbfx.sm p{font-size:14px}
+.wbfx p b{font:700 15px/1.45 var(--sans)!important;color:#fff!important}
 
 </style>
 </head>
@@ -5522,6 +5556,122 @@ function drawWeg() {
   out("weg_foot", `Annahme: Beförderungsvolumen je Stufe zusätzlich (BA 350.000 €, JB weitere 350.000 €, SB weitere 750.000 €), max. 70 % aus dem Team, neue Stufe ab Folgemonat. Partner als Trainee gerechnet, jeder weitere startet 3 Monate später. Beispielrechnung.`);
 }
 
+/* ------------------------------------------------------------------ Arbeitsblatt: „Das heißt für dich“ */
+const FX_WEG = {
+  blg: n => `Ruf ${n} mit dem Büroleiter-Ansatz an: echtes Lob für das Standing, dann nur fragen, ob du die Nummer an deinen Büroleiter weitergeben darfst. Das Gespräch übernimmt er.`,
+  fk: (n, b) => `Mach ${n} Lust auf ${b}: Wer ist das, was hat er erreicht, was schätzt du an ihm, und was passiert beim Kennenlernen. Danach entscheidet ${n} selbst.`,
+  aec: n => `Lade ${n} zum nächsten AEC-Workshop ein. Dort erlebt ${n} tecis, bevor eine Entscheidung ansteht. Den Termin vorher mit deinem Boss klären.`,
+  kunde: n => `Starte mit ${n} als Kunde: Beratung anbieten und gut beraten. Das Partnerinteresse kommt oft erst, wenn jemand die Beratung selbst erlebt hat.`
+};
+const FX_HHH = { herz: "Herz", hirn: "Hirn", hand: "Hand" };
+const FX_TR = {
+  blg: "Dein Lob muss echt und persönlich sein, und am Ende bittest du nur um die Weitergabe der Nummer. Kein Verkaufen am Telefon.",
+  fk: "Bau deinen Satz in vier Schritten: Wer ist dein Boss, was hat er erreicht, was schätzt du an ihm, was passiert beim Kennenlernen.",
+  aec: "Mach den Workshop konkret: Datum, Ort, worum es geht und warum gerade er dabei sein sollte.",
+  satz: "Prüfe deinen Satz auf drei Dinge: wertschätzend, Interesse geweckt, klare Bitte am Ende."
+};
+function fxData() {
+  const boss = T("wb_boss"), mr = T("wb_mr"), buddy = T("wb_buddy"), fuer = T("wb_fuer");
+  const bossN = boss || "deinen Boss", out = {};
+  // Rollen
+  const ro = [];
+  if (boss) ro.push([boss + " (Boss)", "plant deinen Start und deine Big 5, trainiert mit dir S1, Terminieren und PAG und begleitet deine ersten Termine. Frag diese Woche nach deinem Startplan."]);
+  if (mr) ro.push([mr + " (Mr. tecis)", `ist in den ersten Wochen dein erster Ansprechpartner und deine Brücke zu ${boss || "deinem Boss"}. Wenn etwas hakt, sag es zuerst hier.`]);
+  if (buddy) ro.push([buddy + " (Buddy)", "geht mit dir zu Meetings und Ausbildungen und macht mit dir feste Terminierblöcke. Legt euren ersten gemeinsamen Block gleich fest."]);
+  if (fuer) ro.push(["Für " + fuer + ":", `Du wirst sein Mr. tecis: Du promotest ${bossN} an, bringst ${fuer} zum GeKo, ins Büro und zu Events und hältst dein Versprechen aus dem ersten Gespräch.`]);
+  out.rollen = ro;
+  // Rechner
+  { const pos = tbPos(), own = tbOwn(), np = Math.max(0, Math.min(12, Math.round(num(getVal("wb_np", { dataset: { def: 3 } }))))), pv = num(getVal("wb_pv", { dataset: { def: 40000 } }));
+    const nodes = Array.from({ length: np }, (_, i) => ({ id: "w" + i, lv: "T", vol: pv, par: null })), r = tbCalc(pos, own, nodes), rc = [];
+    const team = np * pv, nxt = LV[LV.indexOf(pos) + 1];
+    if (r.leit > 0) rc.push(["Dein Team", `bringt dir ${eur(r.sum - r.alone)} pro Monat zusätzlich, also ${eur((r.sum - r.alone) * 12)} im Jahr. Allein wären es ${eur(r.alone)} pro Monat.`]);
+    else if (np) rc.push(["Dein Team", `Als ${LVN[pos]} verdienst du an Trainee-Partnern noch keine Leitungsvergütung, weil ihr auf derselben Stufe seid. Ihr Volumen zählt aber für deine Beförderung.`]);
+    if (nxt) {
+      const need = BEF[nxt], perM = Math.min(own + team, own / (1 - TEAM_MAX)), m = perM > 0 ? Math.ceil(need / perM) : 0, mA = own > 0 ? Math.ceil(need / own) : 0;
+      const rN = tbCalc(nxt, own, nodes);
+      if (m) rc.push([`Weg zum ${LVN[nxt]}`, `Mit deinem Team in etwa ${m} Monaten${mA > m ? `, allein in etwa ${mA}` : ""}. Als ${LVN[nxt]} wären es dann ${eur(rN.sum)} pro Monat statt ${eur(r.sum)}.`]);
+    } else if (np) rc.push(["Als Seniorberater", `bekommst du zusätzlich ${eur(r.nk)} Neukundenprämie im Monat. Jeder Partner, der wächst, erhöht sie weiter.`]);
+    out.rechner = rc; }
+  // Motive
+  out.motive = MOTIVE.filter(m => V("m_" + m[0])).map(m => [m[1].replace("­", ""), `\nVorher oft: ${m[2]}\nBei tecis: ${m[3]}\nZum Beispiel: ${m[4]}`]);
+  if (T("warum")) out.motive.push(["Dein Warum", `„${T("warum")}“ Mach daraus deinen Sperrbildschirm und sag es ${bossN} im nächsten Gespräch.`]);
+  // Liste
+  const li = [], top = [], named = [], pl = [];
+  [0, 1, 2, 3, 4].forEach(i => { const n = T("pl_n" + i); if (!n) return; named.push(n);
+    const has = Object.keys(FX_HHH).filter(k => V(`pl_${i}_${k}`)), miss = Object.keys(FX_HHH).filter(k => !V(`pl_${i}_${k}`)).map(k => FX_HHH[k]);
+    let t = has.length === 3 ? "Top-Kandidat: Herz, Hirn und Hand passen. Sprich ihn zuerst an." : has.length === 2 ? `Guter Kandidat. Achte im Gespräch auf ${miss[0]}.` : has.length === 1 ? `Noch offen: ${miss.join(" und ")} fehlen. Lerne ${n} erst besser kennen oder starte als Kunde.` : "Tippe Herz, Hirn und Hand an, dann siehst du, wie gut er passt.";
+    if (has.length === 3) top.push(n);
+    const w = V("pl_a" + i); if (w && FX_WEG[w]) t += " " + FX_WEG[w](n, bossN);
+    li.push([n, t]); pl[i] = [[n + ":", t]]; });
+  if (named.length && named.length < 5) li.push(["Noch " + (5 - named.length) + " Namen", "bis zu deinen fünf. Denk an Verein, Studium, Arbeit, Nachbarn und Kunden."]);
+  out.listeAll = li; out.liste = li.filter(x => x[0].startsWith("Noch ")); out.pl = pl;
+  // Standing
+  out.standing = T("standing") ? [["So klingt es am Telefon", `„Hallo ${T("pl_n0") || "…"}, du wunderst dich bestimmt, warum ich anrufe. Mein Büroleiter hat mich gefragt, wen ich kenne, der gut zu uns passt. Da musste ich direkt an dich denken: ${T("standing")} Wäre es okay, wenn ich ihm deine Nummer gebe?“`]] : [];
+  // Satz
+  out.satz = [];
+  if (T("satz")) { const raw = T("satz"), s = raw.toLowerCase();
+    out.satz.push(/brauch|willst du bei mir|mitarbeiter|such(e)? noch/.test(s) ? ["Achtung:", "Das klingt nach Bedarf. Mach daraus eine Wertschätzung: Was schätzt du an ihm?"] : ["Gut:", "Kein Druck und kein „Ich brauche noch jemanden“."]);
+    out.satz.push(/an dich|du kannst|du bist|\bdein|standing|kommunikativ|auftreten|schätze/.test(s) ? ["Gut:", "Du sprichst ihn persönlich und wertschätzend an."] : ["Tipp:", "Sag ihm, was du an ihm schätzt. Dann bezieht er es auf sich."]);
+    out.satz.push(/\?\s*[„“"]?\s*$/.test(raw) ? ["Gut:", "Du endest mit einer klaren Frage."] : ["Tipp:", "Ende mit einer kleinen, klaren Bitte, z. B. „Darf ich ihm deine Nummer geben?“"]); }
+  // Training
+  out.training = V("tr_thema") && FX_TR[V("tr_thema")] ? [["Darauf achtest du:", FX_TR[V("tr_thema")]]] : [];
+  // Commit
+  const cm = [], dt = V("cm_date") ? " bis " + dateDE(V("cm_date")) : " bis zum nächsten Meeting", mit = T("cm_mit") || boss;
+  if (V("cm_0")) cm.push(["Deine Liste:", named.length >= 5 ? "Sie steht schon. Bring sie als PDF mit." : `${named.length} von 5 Namen stehen. Dir fehlen noch ${5 - named.length}${dt}.`]);
+  if (V("cm_1")) cm.push(["Liste besprechen:", `Mach heute einen 15-Minuten-Termin mit ${mit || "deinem Boss"} aus. Gemeinsam wählt ihr für jeden Namen den richtigen Weg.`]);
+  if (V("cm_2")) { const c = top.concat(named.filter(n => !top.includes(n))).slice(0, 2); cm.push(["2 Anrufe:", c.length ? `Ruf ${c.join(" und ")}${dt} mit dem Büroleiter-Ansatz an. Vorher mit ${boss || "deinem Boss"} kurz üben.` : "Trag erst Namen in deine Liste ein, dann siehst du hier, wen du zuerst anrufst."]); }
+  if (V("cm_3")) cm.push(["Empfehlungen:", "Am Ende jedes Kundentermins fragen: „Wen kennst du, der kommunikativ ist und mehr aus sich machen will?“ Die Namen sofort auf die Liste."]);
+  if (V("cm_4")) cm.push(["Satz üben:", `Sag deinen Satz dreimal laut${buddy ? ", am besten mit " + buddy + " als Gegenüber" : ""}, bis er natürlich klingt.`]);
+  out.commit = cm;
+  return out;
+}
+const fxHtml = rows => rows.length ? `<div class="wbfx-k">Das heißt für dich</div>` + rows.map(([l, t]) => `<p><b>${esc(l)}</b> ${esc(t).replace(/\n/g, "<br>")}</p>`).join("") : "";
+const FX_KEYS = ["rollen", "rechner", "motive", "liste", "standing", "satz", "training", "commit"];
+function wbFx(root = document) {
+  if (!document.querySelector('[data-o^="fx_"]')) return;
+  const d = fxData();
+  [0, 1, 2, 3, 4].forEach(i => document.querySelectorAll(`[data-o="fx_pl${i}"]`).forEach(e => { const r = d.pl[i] || []; e.innerHTML = fxHtml(r); e.classList.toggle("on", !!r.length); }));
+  FX_KEYS.forEach(k => document.querySelectorAll(`[data-o="fx_${k}"]`).forEach(e => { e.innerHTML = fxHtml(d[k]); e.classList.toggle("on", !!d[k].length); }));
+}
+
+/* ------------------------------------------------------------------ Arbeitsblatt: eine Karte pro Seite */
+let wbPg = 0;
+try { wbPg = +localStorage.getItem("tecisPA.wbpg") || 0; } catch (e) {}
+function wbPages() { return [$("#wb .wb-top")].concat($$("#wbBody > .wbc")); }
+function wbGo(i, dir) {
+  const pg = wbPages(), n = pg.length; wbPg = Math.max(0, Math.min(n - 1, i));
+  try { localStorage.setItem("tecisPA.wbpg", wbPg); } catch (e) {}
+  pg.forEach((e, k) => { e.classList.toggle("wbpg-off", k !== wbPg); e.classList.remove("wbpg-in-l", "wbpg-in-r"); });
+  if (dir) { const e = pg[wbPg]; void e.offsetWidth; e.classList.add(dir > 0 ? "wbpg-in-r" : "wbpg-in-l"); }
+  $(".wb-foot").classList.toggle("wbpg-off", wbPg !== n - 1);
+  const t = wbPg === 0 ? "Start" : (pg[wbPg].querySelector("h3") || {}).textContent || "";
+  $("#wbPgL").innerHTML = `<b>${wbPg + 1} / ${n}</b><span>${esc(t)}</span>`;
+  $("#wbPgDots").innerHTML = pg.map((e, k) => `<i class="${k === wbPg ? "on" : k < wbPg ? "done" : ""}"></i>`).join("");
+  $("#wbPrev").disabled = wbPg === 0; $("#wbNext").textContent = wbPg === n - 1 ? "Fertig" : "Weiter ›";
+  $("#wb").scrollTo({ top: 0, behavior: dir ? "smooth" : "auto" });
+}
+function wbPager() {
+  if (!$("#wbPg")) {
+    $(".wb-bar").insertAdjacentHTML("afterbegin", `<div id="wbPg"><div class="wbpg-dots" id="wbPgDots"></div><div class="wbpg-row"><button id="wbPrev" aria-label="Zurück">‹</button><div class="wbpg-lbl" id="wbPgL"></div><button id="wbNext">Weiter ›</button></div></div>`);
+    $("#wbPrev").onclick = () => wbGo(wbPg - 1, -1);
+    $("#wbNext").onclick = () => wbPg === wbPages().length - 1 ? $("#wbPdf").click() : wbGo(wbPg + 1, 1);
+    $("#wbPgDots").onclick = e => { const d = e.target.closest("i"); if (d) { const k = [...d.parentNode.children].indexOf(d); wbGo(k, k > wbPg ? 1 : -1); } };
+    let sx = 0, sy = 0, st = 0;
+    $("#wb").addEventListener("touchstart", e => { const t = e.touches[0]; sx = t.clientX; sy = t.clientY; st = Date.now(); }, { passive: true });
+    $("#wb").addEventListener("touchend", e => { const t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy;
+      if (Date.now() - st > 700 || Math.abs(dx) < 70 || Math.abs(dx) < Math.abs(dy) * 1.6) return;
+      if (e.target.closest("input[type=range]")) return;
+      wbGo(wbPg + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1); }, { passive: true });
+  }
+  wbGo(wbPg);
+}
+
+document.addEventListener("click", e => {
+  const b = e.target.closest("#wb [data-tog], #wb [data-pick]"); if (!b) return;
+  setTimeout(() => { const c = b.closest(".wbpl") || b.closest(".wbc"); const f = c && c.querySelector(".wbfx.on"); if (!f) return;
+    const r = f.getBoundingClientRect(), lim = window.innerHeight - 190; if (r.top > lim) $("#wb").scrollBy({ top: Math.min(r.top - lim + Math.min(r.height, 220), r.top - 120), behavior: "smooth" }); }, 60);
+});
+
 function initWidgets() {
   $$("[data-w]").forEach(n => { const f = W[n.dataset.w]; if (f) f(n); });
 }
@@ -5558,6 +5708,7 @@ function compute(root = document) {
   out("cm_n", COMMIT.filter((c, i) => V("cm_" + i)).length + " von " + COMMIT.length, root);
   out("end_next", V("cm_date") ? "Nächster Check am " + dateDE(V("cm_date")) + ". Bring deine Liste mit." : "Jetzt PDF speichern und die Liste mitbringen.", root);
   $$("[data-cubewb]", root).forEach(b => b.classList.toggle("chk", !!V("m_" + b.dataset.cubewb)));
+  wbFx(root);
   // Sol-Zustände
   $$("[data-sol]", root).forEach(s => s.classList.toggle("show", !!sols[s.dataset.sol]));
   $$("[data-solbtn]", root).forEach(b => { const on = !!sols[b.dataset.solbtn]; b.classList.toggle("chk", on); if (!b.dataset.lbl) b.dataset.lbl = b.textContent; b.textContent = on ? "Auflösung ausblenden" : b.dataset.lbl; });
@@ -5686,6 +5837,8 @@ function sections() {
   if (T("tr_fb")) add(A, "p_training", "Feedback, das ich bekommen habe", { a: T("tr_fb") });
   const cm = COMMIT.map((t, i) => [t, !!V("cm_" + i)]).filter(x => x[1]);
   if (cm.length || T("cm_mit") || V("cm_date")) add(A, "p_commit", "Mein nächster Schritt", { list: cm.map(x => x[0]).concat(T("cm_mit") ? ["Liste besprechen mit: " + T("cm_mit")] : []).concat(V("cm_date") ? ["Erledigt bis: " + dateDE(V("cm_date"))] : []) });
+  { const d = fxData(), fx = ["rollen", "listeAll", "commit"].flatMap(k => d[k]).map(([l, t]) => l + " " + t.replace(/\n/g, " "));
+    if (fx.length) add(A, "p_commit", "Das heißt für mich", { list: fx }); }
   const nt = Object.entries(sess.notes).filter(([k, v]) => (v || "").trim()).map(([k, v]) => ({ slide: k, q: titles[k] || k, a: v.trim() }));
   if (A.length) S.push({ title: "Partneraufbau", items: A });
   if (nt.length) S.push({ title: "Notizen", items: nt });
@@ -5947,20 +6100,22 @@ function slideNo(id) { const s = ALL.find(x => x.dataset.id === id); if (!s) ret
 const wbEsc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const wbIn = (k, ph, type = "text", def) => `<input class="wbi" ${type === "number" ? 'type="number" inputmode="decimal"' : `type="${type}"`} data-f="${k}"${def != null ? ` data-def="${def}"` : ""} placeholder="${wbEsc(ph || "")}">`;
 const wbTa = (k, ph) => `<textarea class="wbi" rows="3" data-f="${k}" placeholder="${wbEsc(ph || "")}"></textarea>`;
-const wbTog = (k, t, extra = "") => `<button class="wbt" data-tog="${k}"><i></i><span>${t}${extra}</span></button>`;
-const wbSeg = (k, opts) => `<div class="wbseg">${opts.map(([v, l]) => `<button data-pick="${k}" data-v="${v}">${l}</button>`).join("")}</div>`;
+const wbWhy = k => `<div class="wbwhy" data-why="${k}"></div>`;
+const wbTog = (k, t, extra = "") => `<button class="wbt" data-tog="${k}"><i></i><span>${t}${extra}</span></button>` + (/^ab_/.test(k) ? "" : wbWhy(k));
+const wbSeg = (k, opts) => `<div class="wbseg">${opts.map(([v, l]) => `<button data-pick="${k}" data-v="${v}">${l}</button>`).join("")}</div>` + wbWhy(k);
 const wbRange = (k, l, def, max = 100, unit = "%") => `<div class="wbr"><span>${l}</span><input type="range" class="rng" min="0" max="${max}" step="5" data-f="${k}" data-def="${def}"><b data-o="${k}_v">${def} ${unit}</b></div>`;
 function wbCard(id, title, body, sub) { return `<section class="wbc" data-wbid="${id}"><div class="wbc-k">Folie ${slideNo(id)}</div><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ""}${body}</section>`; }
+const wbFxCard = (...a) => { const k = a.pop(); return wbCard(...a).replace(/<\/section>$/, `<div class="wbfx" data-o="fx_${k}"></div></section>`); };
 function wbDeck1() {
   return [
-    wbCard("p_rollen", "Meine drei Menschen", [["wb_boss", "Mein Boss (Führungskraft)", "Name"], ["wb_mr", "Mein Mr. tecis (hat mich gewonnen)", "Name"], ["wb_buddy", "Mein Buddy", "Name"], ["wb_fuer", "Für wen werde ich Mr. tecis?", "Vorname oder Kürzel"]].map(([k, l, ph]) => `<label class="wbl">${l}${wbIn(k, ph)}</label>`).join(""), "Jeder neue Partner hat einen Boss, einen Mr. tecis und einen Buddy."),
-    wbCard("p_rechner", "Mein Rechner", `<div class="wbseg">${LV.map(l => `<button data-pick="tb_pos" data-v="${l}">${l}</button>`).join("")}</div><label class="wbl row">Mein Eigenvolumen pro Monat (€)${wbIn("tb_own", "80000", "number", 80000)}</label><label class="wbl row">Anzahl Partner (Trainees)${wbIn("wb_np", "3", "number", 3)}</label><label class="wbl row">Volumen je Partner pro Monat (€)${wbIn("wb_pv", "40000", "number", 40000)}</label><div class="wbout wbrc" data-o="wbr"></div><p class="wbsmall">Geschäftsplan ab 01.01.2026: T 7 ‰, BA 10 ‰, JB 14 ‰, SB 17 ‰ + Neukundenprämie (150 € eigene, 200 € Team, Ø-Neukunde 50.000 €). Beispielrechnung vor Storno-Einbehalt.</p>`, "Position wählen, Zahlen eintragen."),
-    wbCard("p_motive", "Was treibt mich an?", MOTIVE.map(m => wbTog("m_" + m[0], m[1])).join("") + `<label class="wbl">Mein Warum in einem Satz${wbTa("warum", "z. B. In drei Jahren hauptberuflich mit eigenem Team")}</label>`, "Tipp an, was dir heute am meisten fehlt."),
-    wbCard("p_liste", "Meine Partnerpotenzialliste", [0, 1, 2, 3, 4].map(i => `<div class="wbpl"><div class="wbpl-t">${i + 1}${wbIn("pl_n" + i, "Vorname oder Kürzel")}<b data-o="pl_s${i}"></b></div><div class="wbchips">${wbTog(`pl_${i}_herz`, "Herz")}${wbTog(`pl_${i}_hirn`, "Hirn")}${wbTog(`pl_${i}_hand`, "Hand")}</div>${wbSeg("pl_a" + i, ANSATZ)}</div>`).join(""), "Fünf Namen, bewertet nach Herz, Hirn, Hand. Dann der Weg: Büroleiter-Ansatz, Anpromoten der FK, AEC-Einladung oder als Kunde."),
-    wbCard("p_blg", "Sein Standing", `<label class="wbl">Echtes Lob für meinen ersten Kontakt${wbTa("standing", "z. B. Du kennst im Verein wirklich jeden und kannst gut mit Menschen.")}</label>`, "Beim Büroleiter-Ansatz muss das Lob echt und persönlich sein."),
-    wbCard("p_ansprache", "Mein Satz", wbTa("satz", "So spreche ich ihn an …"), "Wertschätzend, Interesse wecken, kein Druck."),
-    wbCard("p_training", "Mein Training", `<div class="wbseg">${TRTHEMA.map(([k, l]) => `<button data-pick="tr_thema" data-v="${k}">${l}</button>`).join("")}</div><label class="wbl">Feedback, das ich bekommen habe${wbTa("tr_fb", "Was hat gewirkt, was verbessere ich?")}</label>`),
-    wbCard("p_commit", "Mein nächster Schritt", COMMIT.map((t, i) => wbTog("cm_" + i, t)).join("") + `<label class="wbl">Liste besprechen mit${wbIn("cm_mit", "z. B. meinem Boss")}</label><label class="wbl">Erledigt bis${wbIn("cm_date", "", "date")}</label>`, "Genau das fragen wir im nächsten Meeting ab."),
+    wbFxCard("p_rollen", "Meine drei Menschen", [["wb_boss", "Mein Boss (Führungskraft)", "Name"], ["wb_mr", "Mein Mr. tecis (hat mich gewonnen)", "Name"], ["wb_buddy", "Mein Buddy", "Name"], ["wb_fuer", "Für wen werde ich Mr. tecis?", "Vorname oder Kürzel"]].map(([k, l, ph]) => `<label class="wbl">${l}${wbIn(k, ph)}</label>`).join(""), "Jeder neue Partner hat einen Boss, einen Mr. tecis und einen Buddy.", "rollen"),
+    wbFxCard("p_rechner", "Mein Rechner", `<div class="wbseg">${LV.map(l => `<button data-pick="tb_pos" data-v="${l}">${l}</button>`).join("")}</div><label class="wbl row">Mein Eigenvolumen pro Monat (€)${wbIn("tb_own", "80000", "number", 80000)}</label><label class="wbl row">Anzahl Partner (Trainees)${wbIn("wb_np", "3", "number", 3)}</label><label class="wbl row">Volumen je Partner pro Monat (€)${wbIn("wb_pv", "40000", "number", 40000)}</label><div class="wbout wbrc" data-o="wbr"></div><p class="wbsmall">Geschäftsplan ab 01.01.2026: T 7 ‰, BA 10 ‰, JB 14 ‰, SB 17 ‰ + Neukundenprämie (150 € eigene, 200 € Team, Ø-Neukunde 50.000 €). Beispielrechnung vor Storno-Einbehalt.</p>`, "Position wählen, Zahlen eintragen.", "rechner"),
+    wbFxCard("p_motive", "Was treibt mich an?", MOTIVE.map(m => wbTog("m_" + m[0], m[1])).join("") + `<label class="wbl">Mein Warum in einem Satz${wbTa("warum", "z. B. In drei Jahren hauptberuflich mit eigenem Team")}</label>`, "Tipp an, was dir heute am meisten fehlt.", "motive"),
+    wbFxCard("p_liste", "Meine Partnerpotenzialliste", [0, 1, 2, 3, 4].map(i => `<div class="wbpl"><div class="wbpl-t">${i + 1}${wbIn("pl_n" + i, "Vorname oder Kürzel")}<b data-o="pl_s${i}"></b></div><div class="wbchips">${wbTog(`pl_${i}_herz`, "Herz")}${wbTog(`pl_${i}_hirn`, "Hirn")}${wbTog(`pl_${i}_hand`, "Hand")}</div>${wbSeg("pl_a" + i, ANSATZ)}<div class="wbfx sm" data-o="fx_pl${i}"></div></div>`).join(""), "Fünf Namen, bewertet nach Herz, Hirn, Hand. Dann der Weg: Büroleiter-Ansatz, Anpromoten der FK, AEC-Einladung oder als Kunde.", "liste"),
+    wbFxCard("p_blg", "Sein Standing", `<label class="wbl">Echtes Lob für meinen ersten Kontakt${wbTa("standing", "z. B. Du kennst im Verein wirklich jeden und kannst gut mit Menschen.")}</label>`, "Beim Büroleiter-Ansatz muss das Lob echt und persönlich sein.", "standing"),
+    wbFxCard("p_ansprache", "Mein Satz", wbTa("satz", "So spreche ich ihn an …"), "Wertschätzend, Interesse wecken, kein Druck.", "satz"),
+    wbFxCard("p_training", "Mein Training", `<div class="wbseg">${TRTHEMA.map(([k, l]) => `<button data-pick="tr_thema" data-v="${k}">${l}</button>`).join("")}</div><label class="wbl">Feedback, das ich bekommen habe${wbTa("tr_fb", "Was hat gewirkt, was verbessere ich?")}</label>`, "training"),
+    wbFxCard("p_commit", "Mein nächster Schritt", COMMIT.map((t, i) => wbTog("cm_" + i, t)).join("") + `<label class="wbl">Liste besprechen mit${wbIn("cm_mit", "z. B. meinem Boss")}</label><label class="wbl">Erledigt bis${wbIn("cm_date", "", "date")}</label>`, "Genau das fragen wir im nächsten Meeting ab.", "commit"),
     `<section class="wbc"><div class="wbc-k">Notizen</div><h3>Meine Notizen</h3><textarea class="wbi" rows="5" data-nbnote="p_titel" placeholder="Was nehme ich mit?"></textarea></section>`
   ].join("");
 }
@@ -5974,6 +6129,7 @@ function renderWb() {
   $("#wbName").value = sess.f.kunde || "";
   const k = wbTab === "2" ? "d2" : "d1"; if (!sess.f[k]) { sess.f[k] = today(); saveSess(); }
   syncAll($("#wb"));
+  wbPager();
 }
 function openWb() { document.body.classList.add("wbmode"); document.body.classList.toggle("wbonly", WB_ONLY); $("#wbRefIn").value = sess.f.ref || ""; $("#wb").classList.remove("hidden"); $("#lobby").classList.add("hidden"); $("#bar").classList.add("hidden"); wbTab = sess.f.d1 && sess.f.d1 !== today() && !sess.f.d2 ? "2" : (sess.f.d2 ? "2" : "1"); renderWb(); window.scrollTo(0, 0); }
 function closeWb() { document.body.classList.remove("wbmode"); $("#wb").classList.add("hidden"); $("#lobby").classList.remove("hidden"); renderLobby(); }
