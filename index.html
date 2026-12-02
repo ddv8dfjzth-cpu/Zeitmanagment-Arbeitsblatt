@@ -1089,6 +1089,57 @@ body:not(.wbonly) .wb-refin{display:none}
 .wbwhy.on b{color:#fff;font-weight:600}
 .wbq .wbwhy.on{margin-top:10px}
 
+/* Arbeitsblatt: eine Folie pro Seite */
+#wbBody>.wbc{display:none;min-height:52vh}
+#wbBody>.wbc.cur{display:block;animation:wbIn .28s ease both}
+#wbBody>.wbc.cur.back{animation-name:wbBack}
+@keyframes wbIn{from{opacity:0;transform:translateX(28px)}to{opacity:1;transform:none}}
+@keyframes wbBack{from{opacity:0;transform:translateX(-28px)}to{opacity:1;transform:none}}
+.wb-in{padding-bottom:150px}
+.wb-bar{display:flex;align-items:center;gap:10px}
+.wb-nav{flex:1;display:grid;grid-template-columns:52px 1fr auto;gap:10px;align-items:center;max-width:560px;margin-left:auto}
+.wb-pdfmini{margin-right:auto}
+.wb-prev{width:52px;height:52px;border-radius:50%;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.2);color:#fff;font:400 30px/1 var(--sans)}
+.wb-prev:disabled{opacity:.3}
+.wb-prog{display:flex;flex-direction:column;gap:6px;font:600 13px var(--sans);color:var(--mute);font-variant-numeric:tabular-nums}
+.wb-prog i{display:block;height:5px;border-radius:9px;background:rgba(255,255,255,.12);overflow:hidden}
+.wb-prog b{display:block;height:100%;width:0;background:linear-gradient(90deg,#33B8F0,#D3D800);transition:width .3s}
+.wb-next{height:52px;padding:0 22px;border-radius:999px;background:linear-gradient(150deg,#33B8F0,#0079BC);color:#fff;font:700 17px var(--sans);box-shadow:0 10px 30px rgba(0,121,188,.45)}
+.wb-next.done{background:#D3D800;color:#00325B;box-shadow:none}
+.wb-pdfmini{height:52px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.08);border:1.5px solid rgba(255,255,255,.2);color:#fff;font:600 14px var(--sans)}
+.wbend{text-align:center;padding-top:40px!important}
+.wbend h3{font-size:26px!important}
+.wbend .wb-pdf{margin-top:22px}
+/* Arbeitsblatt: Wochenkalender zum Ziehen */
+.wbpal{gap:6px;margin-top:4px}
+.wbpal .wkchip{font-size:13.5px;padding:7px 10px 7px 7px}
+.wbadd{display:grid;grid-template-columns:1fr 46px;gap:6px;margin-top:10px}
+.wbadd .wbi{margin-top:0}
+.wbadd .wkplus{height:46px;border-radius:14px;background:rgba(255,255,255,.1);border:1.5px solid rgba(255,255,255,.2);color:#fff;font:600 24px/1 var(--sans)}
+.wkcal.wbcal{position:relative;left:auto;top:auto;width:100%;height:auto;margin-top:12px;padding:8px 6px 8px 2px;border-radius:16px}
+.wbcal .wk-head{grid-template-columns:24px repeat(7,1fr);font-size:12px;padding-bottom:4px}
+.wbcal .wk-body{height:450px;flex:none}
+.wbcal .wk-times{width:24px}
+.wbcal .wk-times span{font-size:10px;padding-right:4px;transform:translateY(-6px)}
+.wbcal .wkb{width:calc(100% / 7 - 3px);margin-left:1.5px;border-radius:6px;padding:2px 3px;box-shadow:0 3px 8px rgba(0,0,0,.35)}
+.wbcal .wkb b{font-size:9.5px;line-height:1.1;overflow-wrap:anywhere;hyphens:auto}
+.wbcal .wkb span,.wbcal .wkb em{display:none}
+.wbcal .wkb-ctl{top:-46px}
+.wkb-ctl.l{left:0;transform:none}
+.wkb-ctl.r{left:auto;right:0;transform:none}
+.wbcal + .wbout{margin-top:10px}
+
+#wbBody>.wbc{min-height:0}
+body.wbdeep .wb-name{display:none}
+body.wbdeep #wb h1{font-size:26px;margin:4px 0 0}
+body.wbdeep .wb-tabs{margin-top:10px}
+.wbpal .wkchip{font-size:12.5px;padding:5px 9px 5px 6px;gap:5px}
+.wbpal .wkchip i{width:11px;height:11px}
+
+#wb .wbpal{position:sticky;top:6px;z-index:6;margin:4px -8px 0;padding:8px;border-radius:16px;background:rgba(12,20,31,.96);box-shadow:0 10px 24px rgba(0,0,0,.4)}
+#wb .wbpal .wkchip{font-size:12.5px;padding:5px 9px 5px 6px;gap:5px}
+body.wbdeep .wb-foot{display:none}
+
 </style>
 </head>
 <body>
@@ -2038,7 +2089,7 @@ body:not(.wbonly) .wb-refin{display:none}
     <div class="wb-foot"><p>Deine Eingaben bleiben nur auf diesem Handy. Öffne zum nächsten Vortrag denselben Link auf diesem Handy, dann siehst du deine Lernkurve.</p>
       <button class="wb-link" id="wbExit">Zur Referenten-Ansicht</button></div>
   </div>
-  <div class="wb-bar"><button class="wb-pdf" id="wbPdf">PDF speichern</button></div>
+  <div class="wb-bar"><div class="wb-nav"><button class="wb-prev" id="wbPrev" aria-label="Zurück">‹</button><div class="wb-prog"><span id="wbPos">1 / 1</span><i><b id="wbProg"></b></i></div><button class="wb-next" id="wbNext">Weiter</button></div><button class="wb-pdfmini" id="wbPdf">PDF</button></div>
 </div>
 <div id="qrpanel" class="panel hidden"><button class="close" data-close>✕</button><div class="inner qrp-in">
   <h2>Dein Arbeitsblatt aufs Handy</h2><div class="sub">Scannen, Vornamen eintragen, mitschreiben, am Ende PDF speichern.</div>
@@ -5534,7 +5585,7 @@ function wkRender(root = document) {
   $$('[data-w="wkcal"]', root).forEach(box => {
     const demo = box.dataset.wk === "demo", list = demo ? WK_DEMO : wkList(), lay = box.querySelector(".wk-blocks"); if (!lay) return;
     lay.innerHTML = list.map(b => { const t = WKT[b.k] || WKT.own, top = (b.h - WK_H0) / (WK_H1 - WK_H0) * 100, hh = b.l / (WK_H1 - WK_H0) * 100, dark = ["#FFEB3B", "#7ED957", "#FFA726", "#29B6F6"].includes(t[1]);
-      return `<div class="wkb${dark ? " dk" : ""}${wkSel === b.id && !demo ? " sel" : ""}" data-wkb="${demo ? "" : b.id}" style="left:${b.d / 7 * 100}%;top:${top}%;height:${hh}%;background:${t[1]}"><b>${esc(wkLbl(b))}</b><span>${wkHm(b.h)}–${wkHm(b.h + b.l)}</span>${t[3] ? "<em>EPA</em>" : ""}${!demo && wkSel === b.id ? `<div class="wkb-ctl"><button data-wkc="-">−</button><button data-wkc="+">+</button><button data-wkc="x">×</button></div>` : ""}</div>`; }).join("");
+      return `<div class="wkb${dark ? " dk" : ""}${wkSel === b.id && !demo ? " sel" : ""}" data-wkb="${demo ? "" : b.id}" style="left:${b.d / 7 * 100}%;top:${top}%;height:${hh}%;background:${t[1]}"><b>${esc(wkLbl(b))}</b><span>${wkHm(b.h)}–${wkHm(b.h + b.l)}</span>${t[3] ? "<em>EPA</em>" : ""}${!demo && wkSel === b.id ? `<div class="wkb-ctl${b.d < 2 ? " l" : b.d > 4 ? " r" : ""}"><button data-wkc="-">−</button><button data-wkc="+">+</button><button data-wkc="x">×</button></div>` : ""}</div>`; }).join("");
   });
   const epa = wkList().filter(b => WKT[b.k] && WKT[b.k][3]).reduce((a, b) => a + b.l, 0);
   out("wk_epa", fmt(epa, epa % 1 ? 1 : 0) + " h", root);
@@ -5551,15 +5602,16 @@ document.addEventListener("pointerdown", e => {
   const chip = e.target.closest("[data-wkt]"), blk = e.target.closest(".wkb[data-wkb]:not([data-wkb=''])");
   if (e.target.closest("[data-wkc]")) return;
   if (!chip && !blk) return;
-  const slide = e.target.closest(".slide"); const grid = slide && slide.querySelector('.wkcal:not(.static) .wk-grid'); if (!grid) return;
+  const slide = e.target.closest(".slide,.wbc"); const grid = slide && slide.querySelector('.wkcal:not(.static) .wk-grid'); if (!grid) return;
   e.preventDefault(); e.stopPropagation();
   const id = blk ? blk.dataset.wkb : null, b = id ? wkList().find(x => x.id === id) : null;
   const k = chip ? chip.dataset.wkt : b.k, t = WKT[k];
   const g = document.createElement("div"); g.className = "wkghost"; g.textContent = b ? wkLbl(b) : t[0]; g.style.background = t[1];
-  const sc = grid.getBoundingClientRect().width / 1000; g.style.width = 152 * sc + "px"; g.style.height = (b ? b.l : t[2]) / (WK_H1 - WK_H0) * grid.getBoundingClientRect().height + "px"; g.style.fontSize = 15 * sc + "px";
+  const sc = grid.getBoundingClientRect().width / 1000; g.style.width = 152 * sc + "px"; g.style.height = (b ? b.l : t[2]) / (WK_H1 - WK_H0) * grid.getBoundingClientRect().height + "px"; g.style.fontSize = Math.max(12, 15 * sc) + "px"; g.style.minWidth = "64px";
   document.body.appendChild(g);
-  wkDrag = { g, grid, k, b, x0: e.clientX, y0: e.clientY, moved: false };
-  const mv = ev => { wkDrag.moved = wkDrag.moved || Math.hypot(ev.clientX - wkDrag.x0, ev.clientY - wkDrag.y0) > 6; g.style.left = ev.clientX + 6 + "px"; g.style.top = ev.clientY - 10 + "px"; g.classList.toggle("show", wkDrag.moved); };
+  wkDrag = { g, grid, k, b, x0: e.clientX, y0: e.clientY, moved: false, ownT: chip && chip.dataset.t };
+  if (chip && chip.dataset.t) g.textContent = chip.dataset.t;
+  const mv = ev => { wkDrag.moved = wkDrag.moved || Math.hypot(ev.clientX - wkDrag.x0, ev.clientY - wkDrag.y0) > 6; g.style.left = ev.clientX + 6 + "px"; g.style.top = ev.clientY - 10 + "px"; g.classList.toggle("show", wkDrag.moved); const wbx = document.getElementById("wb"); if (wbx && !wbx.classList.contains("hidden") && wkDrag.moved) { if (ev.clientY > innerHeight - 70) wbx.scrollTop += 14; else if (ev.clientY < 70) wbx.scrollTop -= 14; } };
   mv(e);
   const up = ev => {
     document.removeEventListener("pointermove", mv); document.removeEventListener("pointerup", up); document.removeEventListener("pointercancel", up); g.remove();
@@ -5569,7 +5621,7 @@ document.addEventListener("pointerdown", e => {
     if (d.b) { const x = list.find(y => y.id === d.b.id); if (!pos) { wkSave(list.filter(y => y.id !== d.b.id)); return; } Object.assign(x, pos); wkClamp(x); wkSave(list); return; }
     if (!pos) return;
     const nb = wkClamp({ id: "w" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), k: d.k, d: pos.d, h: pos.h, l: WKT[d.k][2] });
-    if (d.k === "own") { nb.t = (($("#wkNew") || {}).value || "").trim() || "Eigener Eintrag"; }
+    if (d.k === "own") { nb.t = d.ownT || (($("#wkNew") || {}).value || "").trim() || "Eigener Eintrag"; }
     list.push(nb); wkSel = null; wkSave(list);
   };
   document.addEventListener("pointermove", mv); document.addEventListener("pointerup", up); document.addEventListener("pointercancel", up);
@@ -5580,11 +5632,12 @@ document.addEventListener("click", e => {
   if (c.dataset.wkc === "x") { wkSel = null; wkSave(list.filter(x => x.id !== b.id)); return; }
   b.l += c.dataset.wkc === "+" ? .5 : -.5; wkClamp(b); wkSave(list);
 }, true);
-function wkAddOwn() {
-  const inp = $("#wkNew"), t = (inp.value || "").trim(); if (!t) { inp.focus(); return; }
-  const pal = $('[data-w="wkpal"]'); const ex = pal.querySelectorAll('[data-wkt="own"]'); if (ex.length >= 4) ex[0].remove();
+function wkAddOwn(scope) {
+  const inWb = !!(scope && scope.classList.contains("wbc"));
+  const inp = inWb ? scope.querySelector(".wknew") : $("#wkNew"), t = (inp.value || "").trim(); if (!t) { inp.focus(); return; }
+  const pal = inWb ? scope.querySelector('[data-w="wkpal"]') : $('[data-w="wkpal"]'); const ex = pal.querySelectorAll('[data-wkt="own"]'); if (ex.length >= 4) ex[0].remove();
   const bt = document.createElement("button"); bt.className = "wkchip own"; bt.dataset.wkt = "own"; bt.innerHTML = `<i style="background:${WKT.own[1]}"></i>${esc(t)}`;
-  bt.addEventListener("pointerdown", () => { inp.value = t; }, true); pal.appendChild(bt); inp.value = t; toast("Jetzt „" + t + "“ in den Kalender ziehen.");
+  bt.dataset.t = t; pal.appendChild(bt); inp.value = inWb ? "" : t; toast("Jetzt „" + t + "“ in den Kalender ziehen.");
 }
 function wkSections(add, A) {
   const l = wkList(); if (!l.length) return;
@@ -5821,7 +5874,7 @@ document.addEventListener("click", e => {
   if (a) {
     const k = a.dataset.act;
     if (k === "rlsnooze" || k === "rlgo" || k === "rlreset") rlAct(k);
-    if (k === "wkadd") wkAddOwn();
+    if (k === "wkadd") wkAddOwn(a.closest(".slide,.wbc"));
     if (k === "wbwkadd") { const kk = $("#wbWkK").value, hm = ($("#wbWkH").value || "19:00").split(":"), h = Math.round((+hm[0] + (+hm[1] || 0) / 60) * 2) / 2; const nb = wkClamp({ id: "w" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5), k: kk, d: +$("#wbWkD").value, h, l: num($("#wbWkL").value) || WKT[kk][2] }); if (kk === "own") nb.t = ($("#wbWkT").value || "").trim() || "Eigener Eintrag"; wkSave(wkList().concat([nb])); }
     if (a.dataset.wbwkdel) wkSave(wkList().filter(x => x.id !== a.dataset.wbwkdel));
     if (k === "fassreset") { fassV = FASS0.slice(); drawFass(); sendUi(); }
@@ -6231,7 +6284,7 @@ function wbDeck1() {
     wbCard("a_effekt", "Effektiv oder effizient?", EFF.map((e, i) => `<div class="wbq"><p>${e[0]}</p>${wbSeg("eq_" + i, [["ef", "Effektiv"], ["ez", "Effizient"]])}</div>`).join("")),
     wbCard("a_alpen", "Mein ALPEN-Plan für morgen", [0, 1, 2, 3].map(i => `<div class="wbal">${wbIn("al_t" + i, "Aufgabe")}${wbIn("al_m" + i, "Min.", "number")}${wbSeg("al_p" + i, [["A", "A"], ["B", "B"], ["C", "C"]])}</div>`).join(""), "Aufgabe, geschätzte Minuten, Priorität A, B oder C."),
     wbCard("a_epa", "Meine EPA-Quote", `<label class="wbl row">Arbeitsstunden für tecis letzte Woche${wbIn("arb_h", "h", "number")}</label><label class="wbl row">Davon EPA-Stunden${wbIn("epa_h", "h", "number")}</label><div class="wbout"><b data-o="epa_pct">–</b> <span data-o="epa_lbl">deiner Zeit sind EPAs</span></div>`, "EPA = einkommensproduzierende Aktivität (Bodo Schäfer)."),
-    wbCard("a_profis", "Meine Woche", `<div class="wbwk" data-o="wbwk"></div><div class="wbal"><select class="wbi" id="wbWkK">${Object.entries(WKT).map(([k, t]) => `<option value="${k}">${t[0]}</option>`).join("")}</select><select class="wbi" id="wbWkD">${WK_DAYS.map((d, i) => `<option value="${i}">${d}</option>`).join("")}</select></div><div class="wbal"><input class="wbi" id="wbWkH" type="time" value="19:00" step="1800"><input class="wbi" id="wbWkL" type="number" inputmode="decimal" value="1" min="0.5" max="14" step="0.5" placeholder="h"></div><input class="wbi" id="wbWkT" placeholder="Text bei „Eigener Eintrag“"><button class="wbbtn" data-act="wbwkadd">In die Woche eintragen</button>`, "Erst das Feste: Hauptjob, Wochenmeeting, Samstagsausbildung, Sport. Dann deine EPAs."),
+    wbCard("a_profis", "Meine Woche", `<div class="wkchips wbpal" data-w="wkpal"></div><div class="wkcal wbcal" data-w="wkcal"></div><div class="wkadd wbadd"><input class="wbi wknew" maxlength="24" placeholder="Eigener Eintrag, z. B. Familie"><button class="wkplus" data-act="wkadd" aria-label="Eintrag hinzufügen">+</button></div><div class="wbout">Geplante EPAs: <b data-o="wk_epa">0 h</b></div><p class="wbsmall">Block antippen: länger, kürzer oder löschen. Aus dem Kalender herausziehen entfernt ihn.</p><div class="wbwk" data-o="wbwk"></div>`, "Zieh die Blöcke in den Kalender: erst das Feste, dann deine EPAs."),
     wbCard("a_fokus", "Drei Themen, die mich beschäftigen", [0, 1, 2].map(i => `<div class="wbq">${wbIn("fk_t" + i, "Thema " + (i + 1))}${wbSeg("fk_e" + i, [["ja", "beeinflussbar"], ["nein", "nicht beeinflussbar"]])}</div>`).join("")),
     wbCard("a_168", "Meine 168 Stunden", W168.map(([k, l, mi, ma, st, def]) => `<label class="wbl row">${l}${wbIn(k, String(def), "number", def)}</label>`).join("") + `<div class="wbout">Bleiben frei: <b data-o="w168_frei">–</b> Stunden pro Woche</div><label class="wbl">Davon plane ich für tecis ein (h pro Woche)${wbIn("w_tecis", "z. B. 10", "number")}</label>`),
     wbCard("a_commit", "Das setze ich ab morgen um", TOOLS.map(([k, t, s]) => wbTog("c_" + k, t, `<small>${s}</small>`)).join("") + `<label class="wbl">Mein wichtigstes Vorhaben${wbTa("commit_text", "z. B. Jeden Sonntag 30 Minuten Wochenplanung")}</label><label class="wbl">Check-in in Vortrag 2 am${wbIn("commit_date", "", "date")}</label>`, "Genau das prüfen wir in Vortrag 2. Daraus entsteht deine Lernkurve."),
@@ -6312,6 +6365,17 @@ function wbWhyRender() {
 }
 const whyPlain = k => whyText(k).replace(/<br>/g, " ").replace(/<[^>]+>/g, "").replace(/^Das heißt für dich: /, "");
 let wbTab = "1";
+const wbPage = { "1": 0, "2": 0 };
+function wbCards() { return $$("#wbBody > .wbc"); }
+function wbGo(n, smooth) {
+  const c = wbCards(); if (!c.length) return;
+  const i = Math.max(0, Math.min(c.length - 1, n)), dir = i >= wbPage[wbTab] ? "fwd" : "back"; wbPage[wbTab] = i;
+  c.forEach((x, j) => { x.classList.toggle("cur", j === i); x.classList.toggle("back", j === i && dir === "back"); });
+  $("#wbPos").textContent = `${i + 1} / ${c.length}`; $("#wbProg").style.width = ((i + 1) / c.length * 100) + "%";
+  $("#wbPrev").disabled = i === 0; document.body.classList.toggle("wbdeep", i > 0); const last = i === c.length - 1;
+  $("#wbNext").textContent = last ? (wbTab === "1" ? "Zu Vortrag 2" : "Fertig") : "Weiter"; $("#wbNext").classList.toggle("done", last && wbTab === "2");
+  if (smooth !== false) { const top = $("#wbBody").offsetTop - 70; if ($("#wb").scrollTop > top) $("#wb").scrollTop = Math.max(0, top); }
+}
 function renderWb() {
   $$("[data-wbtab]").forEach(b => b.classList.toggle("chk", b.dataset.wbtab === wbTab));
   $("#wbBody").innerHTML = wbTab === "2" ? wbDeck2() : wbDeck1();
@@ -6319,15 +6383,24 @@ function renderWb() {
   $("#wbRef").textContent = active && active.name && !WB_ONLY ? "Referent: " + active.name : "";
   $("#wbName").value = sess.f.kunde || "";
   const k = wbTab === "2" ? "d2" : "d1"; if (!sess.f[k]) { sess.f[k] = today(); saveSess(); }
+  $$("#wbBody [data-w]").forEach(n => { const f = W[n.dataset.w]; if (f) f(n); });
+  $("#wbBody").insertAdjacentHTML("beforeend", `<section class="wbc wbend"><div class="wbc-k">Geschafft</div><h3>${wbTab === "1" ? "Vortrag 1 ist im Kasten." : "Deine Lernkurve steht."}</h3><p>Speichere jetzt dein Arbeitsblatt als PDF. Deine Eingaben bleiben auf diesem Handy, ${wbTab === "1" ? "zu Vortrag 2 öffnest du denselben Link wieder." : "beim nächsten Check-in machst du hier weiter."}</p><button class="wb-pdf" data-act="wbpdf">PDF speichern</button></section>`);
   syncAll($("#wb"));
+  wbGo(wbPage[wbTab], false);
 }
 function openWb() { document.body.classList.add("wbmode"); document.body.classList.toggle("wbonly", WB_ONLY); $("#wbRefIn").value = sess.f.ref || ""; $("#wb").classList.remove("hidden"); $("#lobby").classList.add("hidden"); $("#bar").classList.add("hidden"); wbTab = sess.f.d1 && sess.f.d1 !== today() && !sess.f.d2 ? "2" : (sess.f.d2 ? "2" : "1"); renderWb(); window.scrollTo(0, 0); }
 function closeWb() { document.body.classList.remove("wbmode"); $("#wb").classList.add("hidden"); $("#lobby").classList.remove("hidden"); renderLobby(); }
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-wbtab]"); if (t) { wbTab = t.dataset.wbtab; renderWb(); $("#wb").scrollTop = 0; return; }
+  if (e.target.closest("#wbPrev")) { wbGo(wbPage[wbTab] - 1); return; }
+  if (e.target.closest("#wbNext")) { const c = wbCards(); if (wbPage[wbTab] < c.length - 1) wbGo(wbPage[wbTab] + 1); else if (wbTab === "1") { wbTab = "2"; renderWb(); $("#wb").scrollTop = 0; } else exportPdf(); return; }
+  if (e.target.closest('[data-act="wbpdf"]')) { exportPdf(); return; }
   if (e.target.closest("[data-wbid] [data-tog], [data-wbid] [data-pick]") && wbTab === "1" && e.target.closest('[data-wbid="a_commit"]')) { /* Zusagen fließen in Vortrag 2 ein */ }
 });
 $("#wbPdf").onclick = () => exportPdf();
+{ let tx = null, ty = 0; const body = $("#wbBody");
+  body.addEventListener("touchstart", e => { const t = e.target; tx = (t.closest("input[type=range],.wkcal,.wkchip,textarea,select") || e.touches.length > 1) ? null : e.touches[0].clientX; ty = e.touches[0].clientY; }, { passive: true });
+  body.addEventListener("touchend", e => { if (tx == null) return; const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty; tx = null; if (Math.abs(dx) > 70 && Math.abs(dx) > Math.abs(dy) * 1.6) wbGo(wbPage[wbTab] + (dx < 0 ? 1 : -1)); }, { passive: true }); }
 $("#wbExit").onclick = closeWb;
 $("#lWb").onclick = openWb;
 function openQr() { renderTnQr(); closePanels(); $("#qrpanel").classList.remove("hidden"); }
