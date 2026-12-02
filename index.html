@@ -1140,6 +1140,16 @@ body.wbdeep .wb-tabs{margin-top:10px}
 #wb .wbpal .wkchip{font-size:12.5px;padding:5px 9px 5px 6px;gap:5px}
 body.wbdeep .wb-foot{display:none}
 
+/* Vortrag 2: Coming soon */
+.deckcard.soon{opacity:.55;cursor:default}
+.deckcard.soon:hover{border-color:var(--gline)}
+.deckcard.soon .dk-d{font-weight:700;color:#D3D800;letter-spacing:.02em}
+.wbsoon-k{display:none}
+.wb-tabs button.soon .wbsoon-k{display:inline-block;margin-left:6px;font:800 10px var(--sans);letter-spacing:.08em;text-transform:uppercase;color:#00325B;background:#D3D800;border-radius:6px;padding:2px 5px;vertical-align:2px}
+.wbsoon{text-align:center;padding:44px 20px!important}
+.wbsoon h3{font-size:30px!important;color:#D3D800}
+.wb-next.hidden{display:none}
+
 </style>
 </head>
 <body>
@@ -2083,7 +2093,7 @@ body.wbdeep .wb-foot{display:none}
       <div class="wb-ref" id="wbRef"></div>
       <label class="wb-name">Dein Vorname<input data-sf="kunde" id="wbName" maxlength="40" autocomplete="given-name" placeholder="z. B. Lisa"></label>
       <label class="wb-name wb-refin">Dein Referent (optional)<input data-sf="ref" id="wbRefIn" maxlength="40" placeholder="Name deines Referenten"></label>
-      <div class="wb-tabs"><button data-wbtab="1">Vortrag 1</button><button data-wbtab="2">Vortrag 2</button></div>
+      <div class="wb-tabs"><button data-wbtab="1">Vortrag 1</button><button data-wbtab="2">Vortrag 2<small class="wbsoon-k">soon</small></button></div>
     </div>
     <div id="wbBody"></div>
     <div class="wb-foot"><p>Deine Eingaben bleiben nur auf diesem Handy. Öffne zum nächsten Vortrag denselben Link auf diesem Handy, dann siehst du deine Lernkurve.</p>
@@ -5258,14 +5268,18 @@ const fill = (tpl, v) => tpl.replace(/\{(\w+)\}/g, (m, k) => v[k] != null ? v[k]
 
 /* ------------------------------------------------------------------ Deck */
 const stage = $("#stage");
+/* Vortrag 2 vorerst ausgeblendet („Coming soon“). Auf false setzen, dann ist er wieder da. */
+const V2_SOON = true;
+if (V2_SOON) $$('.slide[data-deck="2"]', stage).forEach(x => x.parentNode.removeChild(x));
 const ALL = $$(".slide", stage);
-let deck = String(LS.get(P + "deck", "1"));
+let deck = V2_SOON ? "1" : String(LS.get(P + "deck", "1"));
 let slides = [], N = 0, maxStep = [];
 let idx = 0, step = 0, active = null, vals = {};
 const settings = Object.assign({ trans: "auto", speed: "1", click: "1", prog: "1", sound: "1" }, LS.get(P + "settings", {}));
 const calcMax = s => Math.max(0, ...$$(".b", s).map(b => Math.max(+b.dataset.s || 0, +b.dataset.x || 0)));
 
 function setDeck(d) {
+  if (V2_SOON) d = "1";
   deck = String(d); LS.set(P + "deck", deck);
   ALL.forEach(s => { const on = s.dataset.deck === deck; s.classList.toggle("offdeck", !on); if (!on) s.classList.remove("cur"); });
   slides = ALL.filter(s => s.dataset.deck === deck); N = slides.length; maxStep = slides.map(calcMax);
@@ -6292,6 +6306,7 @@ function wbDeck1() {
   ].join("");
 }
 function wbDeck2() {
+  if (V2_SOON) return `<section class="wbc wbsoon"><div class="wbc-k">Vortrag 2</div><h3>Coming soon</h3><p>Vortrag 2 folgt in Kürze. Deine Eingaben aus Vortrag 1 bleiben auf diesem Handy gespeichert.</p></section>`;
   const nutz = [["0", "Nie"], ["1", "Selten"], ["2", "Mehrmals"], ["3", "Täglich"]];
   return [
     wbCard("b_checkin", "Was habe ich wirklich genutzt?", TOOLS.map(([k, t]) => `<div class="wbq"><p>${t}${V("c_" + k) ? ' <em class="wbtag">zugesagt</em>' : ""}</p>${wbSeg("ci_" + k, nutz)}</div>`).join("") + `<div class="wbout">Umsetzungsquote: <b data-o="ci_pct">0 %</b></div>`, "Deine Zusagen aus Vortrag 1 sind markiert."),
@@ -6373,7 +6388,7 @@ function wbGo(n, smooth) {
   c.forEach((x, j) => { x.classList.toggle("cur", j === i); x.classList.toggle("back", j === i && dir === "back"); });
   $("#wbPos").textContent = `${i + 1} / ${c.length}`; $("#wbProg").style.width = ((i + 1) / c.length * 100) + "%";
   $("#wbPrev").disabled = i === 0; document.body.classList.toggle("wbdeep", i > 0); const last = i === c.length - 1;
-  $("#wbNext").textContent = last ? (wbTab === "1" ? "Zu Vortrag 2" : "Fertig") : "Weiter"; $("#wbNext").classList.toggle("done", last && wbTab === "2");
+  const fin = wbTab === "2" || V2_SOON; $("#wbNext").textContent = last ? (fin ? "Fertig" : "Zu Vortrag 2") : "Weiter"; $("#wbNext").classList.toggle("done", last && fin); $("#wbNext").classList.toggle("hidden", V2_SOON && wbTab === "2");
   if (smooth !== false) { const top = $("#wbBody").offsetTop - 70; if ($("#wb").scrollTop > top) $("#wb").scrollTop = Math.max(0, top); }
 }
 function renderWb() {
@@ -6384,16 +6399,16 @@ function renderWb() {
   $("#wbName").value = sess.f.kunde || "";
   const k = wbTab === "2" ? "d2" : "d1"; if (!sess.f[k]) { sess.f[k] = today(); saveSess(); }
   $$("#wbBody [data-w]").forEach(n => { const f = W[n.dataset.w]; if (f) f(n); });
-  $("#wbBody").insertAdjacentHTML("beforeend", `<section class="wbc wbend"><div class="wbc-k">Geschafft</div><h3>${wbTab === "1" ? "Vortrag 1 ist im Kasten." : "Deine Lernkurve steht."}</h3><p>Speichere jetzt dein Arbeitsblatt als PDF. Deine Eingaben bleiben auf diesem Handy, ${wbTab === "1" ? "zu Vortrag 2 öffnest du denselben Link wieder." : "beim nächsten Check-in machst du hier weiter."}</p><button class="wb-pdf" data-act="wbpdf">PDF speichern</button></section>`);
+  if (!(V2_SOON && wbTab === "2")) $("#wbBody").insertAdjacentHTML("beforeend", `<section class="wbc wbend"><div class="wbc-k">Geschafft</div><h3>${wbTab === "1" ? "Vortrag 1 ist im Kasten." : "Deine Lernkurve steht."}</h3><p>Speichere jetzt dein Arbeitsblatt als PDF. Deine Eingaben bleiben auf diesem Handy, ${wbTab === "1" ? (V2_SOON ? "du kannst jederzeit über denselben Link weitermachen." : "zu Vortrag 2 öffnest du denselben Link wieder.") : "beim nächsten Check-in machst du hier weiter."}</p><button class="wb-pdf" data-act="wbpdf">PDF speichern</button></section>`);
   syncAll($("#wb"));
   wbGo(wbPage[wbTab], false);
 }
-function openWb() { document.body.classList.add("wbmode"); document.body.classList.toggle("wbonly", WB_ONLY); $("#wbRefIn").value = sess.f.ref || ""; $("#wb").classList.remove("hidden"); $("#lobby").classList.add("hidden"); $("#bar").classList.add("hidden"); wbTab = sess.f.d1 && sess.f.d1 !== today() && !sess.f.d2 ? "2" : (sess.f.d2 ? "2" : "1"); renderWb(); window.scrollTo(0, 0); }
+function openWb() { document.body.classList.add("wbmode"); document.body.classList.toggle("wbonly", WB_ONLY); $("#wbRefIn").value = sess.f.ref || ""; $("#wb").classList.remove("hidden"); $("#lobby").classList.add("hidden"); $("#bar").classList.add("hidden"); wbTab = V2_SOON ? "1" : (sess.f.d1 && sess.f.d1 !== today() && !sess.f.d2 ? "2" : (sess.f.d2 ? "2" : "1")); $$('[data-wbtab="2"]').forEach(b => b.classList.toggle("soon", V2_SOON)); renderWb(); window.scrollTo(0, 0); }
 function closeWb() { document.body.classList.remove("wbmode"); $("#wb").classList.add("hidden"); $("#lobby").classList.remove("hidden"); renderLobby(); }
 document.addEventListener("click", e => {
   const t = e.target.closest("[data-wbtab]"); if (t) { wbTab = t.dataset.wbtab; renderWb(); $("#wb").scrollTop = 0; return; }
   if (e.target.closest("#wbPrev")) { wbGo(wbPage[wbTab] - 1); return; }
-  if (e.target.closest("#wbNext")) { const c = wbCards(); if (wbPage[wbTab] < c.length - 1) wbGo(wbPage[wbTab] + 1); else if (wbTab === "1") { wbTab = "2"; renderWb(); $("#wb").scrollTop = 0; } else exportPdf(); return; }
+  if (e.target.closest("#wbNext")) { const c = wbCards(); if (wbPage[wbTab] < c.length - 1) wbGo(wbPage[wbTab] + 1); else if (wbTab === "1" && !V2_SOON) { wbTab = "2"; renderWb(); $("#wb").scrollTop = 0; } else exportPdf(); return; }
   if (e.target.closest('[data-act="wbpdf"]')) { exportPdf(); return; }
   if (e.target.closest("[data-wbid] [data-tog], [data-wbid] [data-pick]") && wbTab === "1" && e.target.closest('[data-wbid="a_commit"]')) { /* Zusagen fließen in Vortrag 2 ein */ }
 });
@@ -6512,7 +6527,7 @@ function startShow() {
   layout(); showBar();
   if (!slides[idx] || !slides[idx].classList.contains("cur")) show(visibleIdx()[0] || 0, 0);
 }
-$$("[data-deckpick]").forEach(b => b.addEventListener("click", () => { if (b.dataset.deckpick !== deck) { setDeck(b.dataset.deckpick); deckStart = null; } }));
+$$("[data-deckpick]").forEach(b => b.addEventListener("click", () => { if (V2_SOON && b.dataset.deckpick === "2") { toast("Vortrag 2: Coming soon"); return; } if (b.dataset.deckpick !== deck) { setDeck(b.dataset.deckpick); deckStart = null; } }));
 function renderLobby() {
   const p = active;
   $("#activeCard").innerHTML = `<div class="avatar"></div><div><div style="font:700 22px var(--sans)">${esc(p.name || "Unbenanntes Profil")}</div><div class="mute" style="font-size:15px;margin-top:4px">${esc(p.rolle || "")}</div><div style="font-size:14px;margin-top:8px;color:var(--skyl)">${esc([p.telefon, p.email, p.website].filter(Boolean).join(" · ") || "Kontakt im Profil ergänzen")}</div></div>`;
@@ -6523,7 +6538,7 @@ function renderLobby() {
     c.innerHTML = `<div class="avatar" style="width:52px;height:52px;font-size:19px"></div><div style="min-width:0"><div style="font-weight:700">${esc(q.name || "Unbenannt")}<span class="tag">${q._src === "local" ? "Dieses Gerät" : "Standard"}</span></div><div class="mute" style="font-size:13px;margin-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${esc(q.rolle || q.standort || "")}</div></div>`;
     setAvatar(c.querySelector(".avatar"), q); c.onclick = () => activate(q.id); pl.appendChild(c);
   });
-  $$("[data-deckpick]").forEach(b => { b.classList.toggle("act", b.dataset.deckpick === deck); const n = ALL.filter(s => s.dataset.deck === b.dataset.deckpick).length; b.querySelector(".dk-m").textContent = n + " Folien · ca. 90 Minuten"; });
+  $$("[data-deckpick]").forEach(b => { b.classList.toggle("act", b.dataset.deckpick === deck); const n = ALL.filter(s => s.dataset.deck === b.dataset.deckpick).length; b.querySelector(".dk-m").textContent = n + " Folien · ca. 90 Minuten"; if (V2_SOON && b.dataset.deckpick === "2") { b.classList.add("soon"); b.querySelector(".dk-d").textContent = "Coming soon"; b.querySelector(".dk-m").textContent = "Folgt in Kürze"; } });
 }
 function activate(id) { active = store.get(id); store.activeId = active.id; LS.set(P + "active", active.id); render(); if (!applyingRemote) broadcast(); }
 $("#lStart").onclick = () => { following = false; startShow(); };
