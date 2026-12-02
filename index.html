@@ -1083,6 +1083,12 @@ textarea.wbi{resize:vertical}
 body.wbonly .wb-link{display:none}
 body:not(.wbonly) .wb-refin{display:none}
 
+/* Arbeitsblatt: Was heißt das für dich */
+.wbwhy{display:none}
+.wbwhy.on{display:block;margin:8px 0 4px;padding:11px 13px 11px 14px;border-radius:12px;background:rgba(211,216,0,.08);border-left:3px solid #D3D800;font:400 14.5px/1.45 var(--sans);color:#E6EBF0}
+.wbwhy.on b{color:#fff;font-weight:600}
+.wbq .wbwhy.on{margin-top:10px}
+
 </style>
 </head>
 <body>
@@ -5686,6 +5692,7 @@ function syncAll(root = document) {
 }
 function compute(root = document) {
   wkRender(root);
+  wbWhyRender();
   $$('[data-o="wbwk"]', root).forEach(e => { const l = wkList().slice().sort((a, b) => a.d - b.d || a.h - b.h); e.innerHTML = l.length ? l.map(b => `<div class="wbwkr"><i style="background:${(WKT[b.k] || WKT.own)[1]}"></i><span>${WK_DAYS[b.d]} ${wkHm(b.h)}–${wkHm(b.h + b.l)}</span><b>${esc(wkLbl(b))}</b><button data-act="wbwkdel" data-wbwkdel="${b.id}" aria-label="löschen">×</button></div>`).join("") : '<p class="wbsmall">Noch nichts eingetragen.</p>'; });
   { const ah = num(V("arb_h")), eh = num(V("epa_h")); out("epa_pct", ah ? Math.round(Math.min(eh, ah) / ah * 100) + " %" : "–", root); out("epa_lbl", ah ? `deiner tecis-Zeit waren EPAs (${fmt(eh)} von ${fmt(ah)} h)` : "deiner Zeit sind EPAs", root); }
   // Abstimmung
@@ -5920,7 +5927,7 @@ function sections() {
   if (W168.some(([k]) => V(k) != null && V(k) !== "") || T("w_tecis")) { let u = 0; W168.forEach(([k, l, mi, ma, st, def, mul]) => u += num(getVal(k, { dataset: { def } })) * mul); add(A, "a_168", "168 Stunden", { a: `Frei: ${fmt(Math.max(0, 168 - u), 1)} h pro Woche` + (T("w_tecis") ? ` · davon für tecis: ${T("w_tecis")} h` : "") }); }
   if (num(V("arb_h"))) add(A, "a_epa", "Meine EPA-Quote", { a: `${fmt(num(V("epa_h")))} von ${fmt(num(V("arb_h")))} Stunden waren EPAs (${Math.round(Math.min(num(V("epa_h")), num(V("arb_h"))) / num(V("arb_h")) * 100)} %)` });
   wkSections(add, A);
-  const cm = TOOLS.filter(([k]) => V("c_" + k)); if (cm.length || T("commit_text")) add(A, "a_commit", "Selbstverpflichtung bis Vortrag 2", { list: cm.map(t => t[1]).concat(T("commit_text") ? ["Wichtigstes Vorhaben: " + T("commit_text")] : []).concat(V("commit_date") ? ["Check-in am " + dateDE(V("commit_date"))] : []) });
+  const cm = TOOLS.filter(([k]) => V("c_" + k)); if (cm.length || T("commit_text")) add(A, "a_commit", "Selbstverpflichtung bis Vortrag 2", { list: cm.map(t => t[1] + ": " + whyPlain("c_" + t[0])).concat(T("commit_text") ? ["Wichtigstes Vorhaben: " + T("commit_text")] : []).concat(V("commit_date") ? ["Check-in am " + dateDE(V("commit_date"))] : []) });
   // Vortrag 2
   const ci = TOOLS.filter(([k]) => V("ci_" + k) != null && V("ci_" + k) !== "");
   if (ci.length) add(B, "b_checkin", "Check-in: Nutzung seit Vortrag 1", { grid: { head: ["Werkzeug", "Zugesagt", "Nutzung"], w: [.5, .22, .28], rows: TOOLS.map(([k, t]) => [t, V("c_" + k) ? "Ja" : "–", V("ci_" + k) != null && V("ci_" + k) !== "" ? NUTZ[+V("ci_" + k)][1] : "–"]) } });
@@ -6192,7 +6199,7 @@ let bc = null, following = false, applyingRemote = false;
 
 
 /* ------------------------------------------------------------------ Gruppe: Teilnehmer-Arbeitsblatt am Handy */
-const TN_DEFAULT = "https://claude.ai/artifact/Q36ccUjhUE6BDR7hpnyZjr";
+const TN_DEFAULT = "https://ddv8dfjzth-cpu.github.io/Zeitmanagment-Arbeitsblatt/";
 const tnLink = () => (settings.tnLink || "").trim() || TN_DEFAULT;
 function qrSvg(url) {
   if (!window.qrcode) return "";
@@ -6205,8 +6212,9 @@ function slideNo(id) { const s = ALL.find(x => x.dataset.id === id); if (!s) ret
 const wbEsc = t => String(t).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 const wbIn = (k, ph, type = "text", def) => `<input class="wbi" ${type === "number" ? 'type="number" inputmode="decimal"' : `type="${type}"`} data-f="${k}"${def != null ? ` data-def="${def}"` : ""} placeholder="${wbEsc(ph || "")}">`;
 const wbTa = (k, ph) => `<textarea class="wbi" rows="3" data-f="${k}" placeholder="${wbEsc(ph || "")}"></textarea>`;
-const wbTog = (k, t, extra = "") => `<button class="wbt" data-tog="${k}"><i></i><span>${t}${extra}</span></button>`;
-const wbSeg = (k, opts) => `<div class="wbseg">${opts.map(([v, l]) => `<button data-pick="${k}" data-v="${v}">${l}</button>`).join("")}</div>`;
+const wbWhy = k => `<div class="wbwhy" data-why="${k}"></div>`;
+const wbTog = (k, t, extra = "") => `<button class="wbt" data-tog="${k}"><i></i><span>${t}${extra}</span></button>` + (/^ab_/.test(k) ? "" : wbWhy(k));
+const wbSeg = (k, opts) => `<div class="wbseg">${opts.map(([v, l]) => `<button data-pick="${k}" data-v="${v}">${l}</button>`).join("")}</div>` + wbWhy(k);
 const wbRange = (k, l, def, max = 100, unit = "%") => `<div class="wbr"><span>${l}</span><input type="range" class="rng" min="0" max="${max}" step="5" data-f="${k}" data-def="${def}"><b data-o="${k}_v">${def} ${unit}</b></div>`;
 function wbCard(id, title, body, sub) { return `<section class="wbc" data-wbid="${id}"><div class="wbc-k">Folie ${slideNo(id)}</div><h3>${title}</h3>${sub ? `<p>${sub}</p>` : ""}${body}</section>`; }
 function wbDeck1() {
@@ -6215,8 +6223,8 @@ function wbDeck1() {
     wbCard("a_golf", "Meine Golfbälle", [1, 2, 3, 4, 5].map(i => wbIn("golf" + i, ["z. B. Familie", "z. B. Gesundheit", "z. B. mein Ziel bei tecis", "optional", "optional"][i - 1])).join(""), "Was müsste in deinem Leben bleiben, wenn alles andere wegfiele?"),
     wbCard("a_screen", "Meine Bildschirmzeit", `<label class="wbl">Stunden pro Tag (Tagesschnitt)${wbIn("screen_h", "z. B. 3", "number")}</label>`, "iPhone: Einstellungen › Bildschirmzeit. Android: Digitales Wohlbefinden."),
     wbCard("a_linie", "Meine rote Linie", wbTa("rotelinie", "Was schiebe ich immer wieder auf?"), "Jedes Snooze macht sie höher."),
-    wbCard("a_ablenk", "Meine größten Zeitdiebe", `<div class="wbchips">${ABLENK.map(([k, t]) => wbTog("ab_" + k, t)).join("")}</div>`),
-    wbCard("a_zf", "Meine Zeitfresser", ZF_LONG.map((t, i) => wbTog("zf1_" + i, t)).join("")),
+    wbCard("a_ablenk", "Meine größten Zeitdiebe", `<div class="wbchips">${ABLENK.map(([k, t]) => wbTog("ab_" + k, t)).join("")}</div>` + wbWhy("ab"), "Tipp an, was dir Zeit klaut. Darunter steht, was du dagegen tun kannst."),
+    wbCard("a_zf", "Meine Zeitfresser", ZF_LONG.map((t, i) => wbTog("zf1_" + i, t)).join(""), "Was trifft auf dich zu? Zu jedem Zeitfresser bekommst du dein Gegenmittel."),
     wbCard("a_smart", "Mein SMART-Ziel", [["smart_s", "Spezifisch", "Was genau?"], ["smart_m", "Messbar", "Woran erkenne ich es?"], ["smart_a", "Attraktiv", "Warum ist es mir wichtig?"], ["smart_r", "Realistisch", "Was brauche ich dafür?"], ["smart_t", "Terminiert", "Bis wann?"]].map(([k, l, ph]) => `<label class="wbl">${l}${wbIn(k, ph)}</label>`).join("")),
     wbCard("a_pareto", "Meine 20 %", wbTa("pareto", "z. B. Terminieren, Empfehlungen …"), "Welche wenigen Tätigkeiten bringen die meisten Ergebnisse?"),
     wbCard("a_parkinson", "Aufgabe mit Frist", `<label class="wbl">Aufgabe${wbIn("park_t", "Was schiebst du seit einer Woche vor dir her?")}</label><label class="wbl">Erledigt bis${wbIn("park_d", "", "date")}</label>`),
@@ -6246,6 +6254,63 @@ function wbDeck2() {
     `<section class="wbc"><div class="wbc-k">Notizen</div><h3>Meine Notizen zu Vortrag 2</h3><textarea class="wbi" rows="5" data-nbnote="b_titel" placeholder="Was nehme ich mit?"></textarea></section>`
   ].join("");
 }
+
+/* ------------------------------------------------------------------ Arbeitsblatt: Was heißt das für dich? */
+const WHY_AB = {
+  social: "Handy beim Terminieren in einen anderen Raum legen und ein App-Limit von 30 Minuten am Tag setzen. Diese Zeit gehört deinen EPAs.",
+  shorts: "Die App vom Startbildschirm nehmen und Kurzvideos nur in einer festen Pause schauen. Sonst werden aus fünf Minuten schnell fünfzig.",
+  stream: "Autoplay ausschalten und vorher festlegen: eine Folge, dann Schluss. Vorher steht dein ALPEN-Plan für morgen.",
+  msg: "Gruppen stummschalten und Nachrichten in zwei festen Blöcken am Tag beantworten, nicht sofort.",
+  game: "Spielen erst als Belohnung, wenn deine A-Aufgabe erledigt ist.",
+  push: "Alle Push-Nachrichten aus, außer Anrufen und Kalender. Nach jeder Unterbrechung brauchst du Minuten, bis du wieder drin bist.",
+  news: "Einmal am Tag zu einer festen Zeit Nachrichten lesen reicht. Der Rest bringt dich deinem Ziel nicht näher.",
+  mail: "Das Postfach zu zwei festen Zeiten bearbeiten, nicht morgens als Erstes. Erst die A-Aufgabe, dann die Mails."
+};
+const WHY_TOOL = {
+  eisenhower: () => "Jeden Morgen fünf Minuten: Alle Aufgaben in A, B, C und D sortieren. Du fängst mit A an, D streichst du.",
+  alpen: () => "Jeden Abend zehn Minuten: Aufgaben notieren, Länge schätzen, Puffer einplanen, entscheiden, nachkontrollieren. Du startest morgens mit Plan statt mit dem Postfach.",
+  woche: () => { const n = (sess.v.wk || []).length; return "Einmal pro Woche erst das Feste eintragen (Wochenmeeting montags 19 Uhr, Samstagsausbildung), dann feste Blöcke für deine EPAs." + (n ? ` Du hast schon ${n} Blöcke in deiner Woche.` : ""); },
+  smart: () => (T("smart_s") ? `Dein Ziel „${T("smart_s")}“` : "Dein SMART-Ziel") + " steht sichtbar, zum Beispiel als Sperrbildschirm. Jeden Sonntag prüfst du: Bin ich näher dran?" ,
+  golf: () => { const g = [1, 2, 3, 4, 5].map(i => T("golf" + i)).filter(Boolean); return (g.length ? `${g.join(", ")}: J` : "J") + "eder deiner Golfbälle bekommt diese Woche einen festen Termin im Kalender, bevor Sand und Wasser den Platz füllen."; },
+  zf: () => { const z = ZF.filter((x, i) => V("zf1_" + i)); return z.length ? `Nimm dir zuerst „${z[0][0]}“ vor. Gegenmittel: ${z[0][1]} In Vortrag 2 schauen wir, ob er weg ist.` : "Such dir deinen größten Zeitfresser aus und stell ihn ab. In Vortrag 2 schauen wir, ob er weg ist."; },
+  screen: () => { const h = parseFloat(String(V("screen_h") || "").replace(",", ".")); return "App-Limit setzen und Push-Nachrichten ausschalten." + (h > 0 ? ` Bei ${String(h).replace(".", ",")} Stunden am Tag sind das ${Math.round(h * 7)} Stunden pro Woche. Schon eine Stunde weniger am Tag schenkt dir 7 Stunden für EPAs.` : " Die gewonnene Zeit planst du für EPAs ein."); }
+};
+const WHY_PRIO = { A: "A-Aufgabe: Die machst du zuerst. Sie bringt dich deinem Ziel am nächsten.", B: "B-Aufgabe: Kommt nach den A-Aufgaben oder bekommt einen festen Termin.", C: "C-Aufgabe: Delegieren oder in einer Randzeit bündeln." };
+const WHY_STUFE = ["Nächster Schritt: Ehrlich hinschauen, wo dir Zeit verloren geht. Die Zeitfresser-Liste hilft dir dabei.", "Gut, hier beginnt Lernen. Nächster Schritt: Ein Werkzeug auswählen und jeden Tag ein bisschen üben.", "Nächster Schritt: Wiederholen, bis es automatisch läuft. Ein fester Auslöser im Kalender hilft.", "Stark. Nächster Schritt: Gib es an dein Team weiter. Wer erklärt, festigt."];
+const WHY_AU = [
+  "Der Bereich mit dem niedrigsten Wert ist dein Minimumfaktor. Dort setzt du diesen Monat an.",
+  "Jede Farbe steht für eine Art von Zeit. Ein Blick in den Kalender zeigt dir, ob deine Woche zu deinen Zielen passt.",
+  "Nichts mehr im Kopf behalten: Alles steht an einem Ort, nichts geht verloren.",
+  "Du weißt jeden Tag, was deine A-Aufgabe ist, und fängst damit an.",
+  "Was du nicht beeinflussen kannst, kostet nur Energie. Was gestrichen ist, belastet dich nicht mehr.",
+  "Jede Aufgabe hat ein realistisches Datum. So entsteht kein Stau am Freitag.",
+  "So klein anfangen, dass du nicht Nein sagen kannst. Zwei Minuten reichen für den Start.",
+  "Zwei feste Termine pro Woche: planen und umsetzen. Sie sind so fix wie ein Kundentermin.",
+  "Schritt für Schritt durch A&O, EXPO, KIA / PIA, Anrufliste, MoPla und Umsatz. Danach weißt du, was deine Woche bringt."
+];
+function whyText(k) {
+  let m;
+  if (k === "ab") { const a = ABLENK.filter(x => V("ab_" + x[0])); return a.length ? a.map(x => `<b>${x[1]}:</b> ${WHY_AB[x[0]]}`).join("<br>") : ""; }
+  if ((m = k.match(/^zf1_(\d+)$/)) && V(k)) return "Dein Gegenmittel: " + ZF[m[1]][1];
+  if ((m = k.match(/^zf2_(\d+)$/)) && V(k)) return (V("zf1_" + m[1]) ? "Seit Vortrag 1 noch da. Probier es diesmal konsequent: " : "Neu dazugekommen. Dein Gegenmittel: ") + ZF[m[1]][1];
+  if ((m = k.match(/^c_(\w+)$/)) && V(k) && WHY_TOOL[m[1]]) return "Das heißt für dich: " + WHY_TOOL[m[1]]();
+  if ((m = k.match(/^eq_(\d+)$/)) && V(k)) { const e = EFF[m[1]]; return (V(k) === e[1] ? "Richtig. " : `Eher ${e[1] === "ef" ? "effektiv" : "effizient"}. `) + e[2]; }
+  if ((m = k.match(/^al_p\d+$/)) && V(k)) return WHY_PRIO[V(k)] || "";
+  if ((m = k.match(/^fk_e\d+$/)) && V(k)) return V(k) === "ja" ? "Beeinflussbar: Plan den ersten Schritt und gib ihm einen Termin." : "Nicht beeinflussbar: Loslassen. Jede Minute Grübeln fehlt dir bei deinen EPAs.";
+  if (k === "stufe" && V(k)) { const i = +V(k) - 1; return STUFEN[i] ? `${STUFEN[i][0]}: ${STUFEN[i][1]} ${WHY_STUFE[i]}` : ""; }
+  if ((m = k.match(/^ci_(\w+)$/)) && V(k) != null && V(k) !== "") {
+    const n = +V(k), z = V("c_" + m[1]);
+    if (z) return n === 0 ? "Zugesagt, aber nicht genutzt. Was hat gefehlt? Plan den kleinsten Schritt fest in deinen Kalender." : n === 1 ? "Zugesagt und angefangen. Gib dem Werkzeug einen festen Auslöser, dann wird es zur Gewohnheit." : n === 2 ? "Auf einem guten Weg. Noch ein paar Wochen, dann läuft es automatisch." : "Stark. Das ist schon Gewohnheit. Genau das wolltest du.";
+    return n >= 2 ? "Ohne Zusage genutzt. Klasse, bleib dran." : "Ein Kandidat für deine nächste Zusage.";
+  }
+  if ((m = k.match(/^au_(\d+)$/)) && V(k)) return "Erledigt. Das bringt dir: " + WHY_AU[m[1]];
+  return "";
+}
+function wbWhyRender() {
+  const wb = document.getElementById("wb"); if (!wb || wb.classList.contains("hidden")) return;
+  wb.querySelectorAll("[data-why]").forEach(e => { const h = whyText(e.dataset.why); if (e.innerHTML !== h) e.innerHTML = h; e.classList.toggle("on", !!h); });
+}
+const whyPlain = k => whyText(k).replace(/<br>/g, " ").replace(/<[^>]+>/g, "").replace(/^Das heißt für dich: /, "");
 let wbTab = "1";
 function renderWb() {
   $$("[data-wbtab]").forEach(b => b.classList.toggle("chk", b.dataset.wbtab === wbTab));
