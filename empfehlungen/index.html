@@ -1796,6 +1796,13 @@ body.wbdeep .wb-foot{display:none}
 .mt-st span{font-size:34px}
 .mt-st i{width:60px;height:60px;font-size:27px}
 .mt-ziel{font-size:34px}
+.pl-hint{grid-column:1 / -1;margin-top:40px;padding:30px 36px;border-radius:30px;font:500 30px/1.35 var(--sans);color:#e7eef5}
+.pl-hint b{color:var(--skyl)}
+.wbcalc{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:6px 0 14px}
+.wbcalc div{padding:12px 10px;border-radius:16px;background:rgba(255,255,255,.06);border:1px solid var(--gline);text-align:center}
+.wbcalc span{display:block;font:700 11px var(--sans);letter-spacing:.1em;text-transform:uppercase;color:var(--skyl)}
+.wbcalc b{display:block;font:700 30px/1.1 var(--sans);margin-top:4px}
+.bn b{white-space:nowrap;font-size:150px}.bn{padding:30px 30px}.bignums{gap:30px}
 
 </style>
 </head>
@@ -1829,7 +1836,7 @@ body.wbdeep .wb-foot{display:none}
     <div class="tns b" data-s="0" data-d="300" data-a="fade"><i>1</i><div><b>QR-Code scannen</b><span>Kamera aufs Bild halten und den Link öffnen.</span></div></div>
     <div class="tns b" data-s="0" data-d="420" data-a="fade"><i>2</i><div><b>Vornamen eintragen</b><span>Dann gehört das Arbeitsblatt dir.</span></div></div>
     <div class="tns b" data-s="0" data-d="540" data-a="fade"><i>3</i><div><b>Pro Mikro-Training eine Karte</b><span>Dein Satz, dein Stolperstein, dein Feedback.</span></div></div>
-    <div class="tns b" data-s="0" data-d="660" data-a="fade"><i>4</i><div><b>Am Ende: PDF speichern</b><span>Dein Spickzettel für den nächsten Termin.</span></div></div>
+    <div class="tns b" data-s="0" data-d="660" data-a="fade"><i>4</i><div><b>Am Ende: dein Ziel + PDF</b><span>Du rechnest dein Ziel bis März selbst aus und speicherst alles als PDF.</span></div></div>
     <div class="tnpriv b" data-s="0" data-d="800" data-a="fade">Alles bleibt nur auf deinem Handy. Für Namen reichen Vornamen oder Kürzel.</div>
   </div>
   <div class="R tnqr glass b" data-s="0" data-d="350" data-a="fade">
@@ -1886,14 +1893,14 @@ body.wbdeep .wb-foot{display:none}
     <div class="headline b" data-s="0" data-d="120">So viel Bedarf. <span class="grad">So wenige Hände.</span></div>
   </div>
   <div class="bignums">
-    <div class="bn b" data-s="0" data-d="300" data-a="rise"><b>1.800</b><span>Kunden</span></div>
-    <div class="bnop b" data-s="0" data-d="450" data-a="fade">×</div>
-    <div class="bn b" data-s="0" data-d="550" data-a="rise"><b>2</b><span>Termine bis März 2027</span></div>
+    <div class="bn b" data-s="0" data-d="300" data-a="rise"><b>1.935</b><span>Kunden</span></div>
+    <div class="bnop b" data-s="0" data-d="450" data-a="fade">→</div>
+    <div class="bn b" data-s="0" data-d="550" data-a="rise"><b>80 %</b><span>davon werden Termine</span></div>
     <div class="bnop b" data-s="0" data-d="700" data-a="fade">=</div>
-    <div class="bn hot b" data-s="0" data-d="800" data-a="rise"><b>3.600</b><span>Termine</span></div>
+    <div class="bn hot b" data-s="0" data-d="800" data-a="rise"><b>1.548</b><span>Termine</span></div>
   </div>
   <div class="growth">
-    <div class="gr b" data-s="1" data-d="0" data-a="rise"><b>30</b><span>Partner heute</span></div>
+    <div class="gr b" data-s="1" data-d="0" data-a="rise"><b>35</b><span>Partner heute</span></div>
     <div class="grarrow b" data-s="1" data-d="250" data-a="fade"><i></i></div>
     <div class="gr hot b" data-s="1" data-d="500" data-a="drop"><b>100</b><span>Partner, die wir brauchen</span></div>
   </div>
@@ -2040,7 +2047,7 @@ body.wbdeep .wb-foot{display:none}
   </div>
   <div class="mt-l">
     <div class="mt-sit b" data-s="0" data-d="250" data-a="fade"><em>Am Tisch</em>Rahmen setzen, bevor wir fragen.</div>
-    <div class="mt-satz glass b" data-s="0" data-d="380" data-a="rise">„1.800 Kunden, zweimal bis März. Wir sind 30, wir brauchen 100. Und wir sind die Einzigen in Hannover, die suchen.“</div>
+    <div class="mt-satz glass b" data-s="0" data-d="380" data-a="rise">„1.935 Kunden, 80 Prozent davon werden Termine. Wir sind 35, wir brauchen 100. Und wir sind die Einzigen in Hannover, die suchen.“</div>
     <ul class="mt-st b" data-s="0" data-d="550" data-a="fade"><li><i>1</i><span>Mit der laminierten Folie: Zahlen, Marktchance, Werbung.</span></li><li><i>2</i><span>Stopp nach 90 Sekunden, auch mitten im Satz.</span></li><li><i>3</i><span>Partner gibt genau ein Feedback: Was war am stärksten?</span></li></ul>
   </div>
   <div class="mt-r">
@@ -2085,22 +2092,21 @@ body.wbdeep .wb-foot{display:none}
   </div>
 </section>
 
-<section class="slide kap" data-deck="1" data-id="e5" data-title="Teil 5 · Unser Plan" style="--gx:15%;--gy:60%">
+<section class="slide kap" data-deck="1" data-id="e5" data-title="Teil 5 · Dein Ziel" style="--gx:15%;--gy:60%">
   <div class="kapnum b" data-s="0" data-a="fade">5</div>
   <div class="kapcol"><div class="eyebrow b" data-s="0" data-d="100">Teil 5 von 5</div>
-    <div class="display b" data-s="0" data-d="200">Unser <span class="grad">Plan.</span></div>
+    <div class="display b" data-s="0" data-d="200">Dein <span class="grad">Ziel.</span></div>
     <div class="kaplist b" data-s="0" data-d="450" data-a="fade" data-w="kap" data-k="5"></div></div>
 </section>
 
-<section class="slide" data-deck="1" data-id="e_plan" data-title="Unser Empfehlungsplan bis März" style="--gx:60%;--gy:30%">
+<section class="slide" data-deck="1" data-id="e_plan" data-title="Dein Ziel bis März" style="--gx:60%;--gy:30%">
   <div class="hd hd-sm">
-    <div class="eyebrow b" data-s="0">Rechnen wir es durch · bis 31. März 2027</div>
-    <div class="headline b" data-s="0" data-d="120">Was bringt das <span class="grad">bis März?</span></div>
+    <div class="eyebrow b" data-s="0">Jeder rechnet selbst · auf dem Handy · bis 31. März 2027</div>
+    <div class="headline b" data-s="0" data-d="120">Was willst du <span class="grad">bis März erreichen?</span></div>
   </div>
   <div class="plan ia b" data-s="0" data-d="300" data-a="fade">
     <div class="pl-in glass">
-      <label class="lab">Seniorberater im Training<input class="in" type="number" min="1" max="10" data-f="pl_sb" data-def="3"></label>
-      <label class="lab">Empfehlungsgespräche pro SB und Woche<input class="in" type="number" min="0" max="30" data-f="pl_g" data-def="5"></label>
+      <label class="lab">Empfehlungsgespräche pro Woche<input class="in" type="number" min="0" max="30" data-f="pl_g" data-def="5"></label>
       <label class="lab">Namen pro Gespräch<input class="in" type="number" min="0" max="10" step="0.5" data-f="pl_n" data-def="2"></label>
       <label class="lab">Wochen bis Ende März<input class="in" type="number" min="1" max="30" data-f="pl_w" data-def="15"></label>
     </div>
@@ -2108,10 +2114,10 @@ body.wbdeep .wb-foot{display:none}
       <div class="po glass"><span>Namen</span><b data-o="pl_names">–</b></div>
       <div class="po glass"><span>Passen (20 %)</span><b data-o="pl_fit">–</b></div>
       <div class="po glass hot"><span>Neue Partner (10 %)</span><b data-o="pl_new">–</b></div>
-      <div class="pl-bar"><div class="pl-k">Weg zu 100 Partnern</div><div class="pl-track"><i data-o="pl_bar"></i></div><div class="pl-l" data-o="pl_lbl"></div></div>
+      <div class="pl-hint glass"><b>Jetzt auf dem Handy:</b> Karte „Mein Ziel bis März“. Eigene Zahlen eintragen, Ziel in einem Satz formulieren, PDF speichern.</div>
     </div>
   </div>
-  <div class="onote b" data-s="0" data-d="700" data-a="fade" style="position:absolute;left:130px;right:130px;bottom:60px">Faustregel aus dem Gespräch: 100 Gespräche, 20 passen, 10 matchen. Planungsrechnung, keine Garantie.</div>
+  <div class="onote b" data-s="0" data-d="700" data-a="fade" style="position:absolute;left:130px;right:130px;bottom:60px">Faustregel aus dem Gespräch: 100 Gespräche, 20 passen, 10 matchen. Beispielrechnung, keine Garantie.</div>
 </section>
 
 <section class="slide" data-deck="1" data-id="e_commit" data-title="Unser nächster Schritt" style="--gx:40%;--gy:30%">
@@ -5109,21 +5115,21 @@ function toast(msg, ms = 2600) { const t = $("#toast"); t.textContent = msg; t.c
 
 /* ------------------------------------------------------------------ Inhalte */
 const KAP = [
-  ["Warum jetzt?", "Ziel, unsere Zahlen, 30 auf 100"],
+  ["Warum jetzt?", "Ziel, unsere Zahlen, 35 auf 100"],
   ["Der Ablauf in Kürze", "Elf Schritte auf einer Folie"],
   ["Mikro-Trainings am Tisch", "Sechs Momente, je 5 bis 8 Minuten"],
   ["Generalprobe", "Einmal am Stück, Auswertung"],
-  ["Unser Plan", "Rechnung bis März, Commitment"]
+  ["Dein Ziel", "Selbst rechnen bis März, Commitment"]
 ];
 /* Gesprächsablauf: [Phase, [Schrittnummer, Text]] */
 const PHASES = [
-  ["Rahmen setzen", [[1, "1.800 Kunden, 2 Termine bis März 2027, 30 auf 100 Partner"], [2, "Einzige Firma in Hannover, die sucht"], [3, "AV-Depot-Chance mit laminierter Folie"]]],
+  ["Rahmen setzen", [[1, "1.935 Kunden, 80 % werden Termine, 35 auf 100 Partner"], [2, "Einzige Firma in Hannover, die sucht"], [3, "AV-Depot-Chance mit laminierter Folie"]]],
   ["Fragen", [[4, "„Wen kennst du, der uns unterstützen kann?“"], [5, "„Kenne keinen“: Headhunting im Kopf"], [6, "100 Gespräche, 20 passen, 10 matchen"]]],
   ["Namen", [[7, "Wer ist offen, hätte Spaß mit mir?"], [8, "Warum der? Was zeichnet den aus?"]]],
   ["Übergang", [[9, "Wie darf ich die kennenlernen? Alle Ausgänge"], [10, "WhatsApp zusammen rausschicken"], [11, "Blödes Gefühl? Sag mir Bescheid."]]]
 ];
 /* Beobachtungsbogen: kurze Prüfpunkte je Schritt */
-const BB = ["1.800 Kunden, 100 Partner", "Einzige Firma, die sucht", "AV-Depot-Folie", "Die Frage gestellt", "Einwand aufgelöst", "100 / 20 / 10", "Offen gefragt", "Warum der?", "Kennenlernen + Ausgänge", "Nachricht verschickt", "Blödes Gefühl? Bescheid"];
+const BB = ["1.935 Kunden, 35 auf 100", "Einzige Firma, die sucht", "AV-Depot-Folie", "Die Frage gestellt", "Einwand aufgelöst", "100 / 20 / 10", "Offen gefragt", "Warum der?", "Kennenlernen + Ausgänge", "Nachricht verschickt", "Blödes Gefühl? Bescheid"];
 const WA = `Hey XY, hoffe dir geht's gut! 😊<br>Ich habe mich gerade mit einem Bekannten getroffen, der ist Manager/Consultant/Partner bei einem Unternehmen hier in Hannover. Die haben gerade ein neues Projekt und eröffnen neue Standorte in Hannover … Haben da kurz über dich gesprochen, glaube das ist sehr interessant für dich oder vielleicht kennst du auch jemanden, für den das spannend ist! Ist es okay, wenn ich ihm mal deinen Kontakt schicke und er sich dazu mal bei dir meldet?`;
 
 /* ------------------------------------------------------------------ Sprechernotizen */
@@ -5132,9 +5138,9 @@ e_titel: `ZIEL: Ankommen. Klarmachen, dass es heute nicht um Theorie geht, sonde
 SO KANNST DU ES SAGEN: „Wir alle bekommen Empfehlungen. Aber jeder macht es anders, und jeder bekommt mal zwei, mal keine. Das Gespräch kennen wir. Heute trainieren wir die Momente am Tisch, an denen es kippt, bis sie sitzen.“
 DEINE GESCHICHTE: {geschichte}
 TIMING: 2 Minuten.
-VORBEREITUNG: Laminierte AV-Depot-Folien (eine pro SB), Handout ausgedruckt (Spickzettel + Trainingskarten), Handys griffbereit für das Arbeitsblatt. Im Startbildschirm eine Akte „Empfehlungstraining SB“ anlegen.`,
+VORBEREITUNG: Laminierte AV-Depot-Folien (eine pro SB), Handout ausgedruckt (Spickzettel + Trainingskarten), Handys griffbereit für das Arbeitsblatt. Im Startbildschirm eine Akte „Empfehlungstraining SB“ anlegen. Die Teilnehmer sind nicht aus unserem Team: Jeder rechnet sein Ziel selbst im Handy-Arbeitsblatt.`,
 e_agenda: `ZIEL: Roter Faden. Die Hälfte der Zeit wird geübt, das vorher sagen.
-SO KANNST DU ES SAGEN: „Erst schauen wir, warum das gerade jetzt so wichtig ist. Das Gespräch kennen wir, darum nur eine Folie zur Erinnerung. Dann trainieren wir sechs Momente am Tisch, kurz und gegen die Uhr, und machen eine Generalprobe. Am Ende rechnen wir, was das bis März bringt.“
+SO KANNST DU ES SAGEN: „Erst schauen wir, warum das gerade jetzt so wichtig ist. Das Gespräch kennen wir, darum nur eine Folie zur Erinnerung. Dann trainieren wir sechs Momente am Tisch, kurz und gegen die Uhr, und machen eine Generalprobe. Am Ende rechnet jeder sein eigenes Ziel bis März aus.“
 TIMING: 1 Minute. Gesamt: Einstieg ca. 8 Min., Teil 1 ca. 7 Min., Teil 2 ca. 3 Min., Teil 3 ca. 45 Min., Teil 4 ca. 20 Min., Teil 5 ca. 8 Min.`,
 e_ist: `ZIEL: Ist-Stand ehrlich aufnehmen, ohne zu bewerten. Daran messen wir uns in einer Woche.
 SO GEHST DU VOR: Jeden SB kurz fragen: Wie viele Kundentermine hatten wir im letzten Monat, und wie viele Empfehlungen (Namen mit Nummer) kamen dabei raus? Direkt eintragen, die Quote rechnet sich selbst. Bei 2 SB bleibt das dritte Feld leer.
@@ -5148,9 +5154,9 @@ SO KANNST DU ES SAGEN: „Unser Ziel ist Quantität, und zwar mit einem klaren A
 INTERAKTION: „In welchem dieser drei Termine fragen wir heute am wenigsten?“ Meist beim Bestandskunden.
 TIMING: 3 Minuten. Ein Klick für die Kernaussage.`,
 e_zahlen: `ZIEL: Schritt 1 und 2 im Gespräch zeigen. Genau diese Zahlen sagen wir auch dem Kunden.
-SO KANNST DU ES SAGEN (so auch zum Kunden): „Wir haben 1.800 Kunden. Die dürfen wir bis März 2027 alle zweimal sehen. Dafür sind wir 30 Partner. Wir müssen auf 100 wachsen, damit wir den Beratungsbedarf aus dem Bestand und aus den Empfehlungen für die Zuversichtsberatung schaffen. Und wir sind die einzige Firma in Hannover, die gerade sucht.“
+SO KANNST DU ES SAGEN (so auch zum Kunden): „Wir haben 1.935 Kunden. 80 Prozent davon werden Termine, das sind 1.548 Termine. Dafür sind wir 35 Partner. Wir müssen auf 100 wachsen, damit wir den Beratungsbedarf aus dem Bestand und aus den Empfehlungen für die Zuversichtsberatung schaffen. Und wir sind die einzige Firma in Hannover, die gerade sucht.“
 WICHTIG: Das ist keine Bitte um einen Gefallen. Wir erklären einen echten Engpass. Das macht die Frage danach logisch.
-TIMING: 4 Minuten. Ein Klick: 30 → 100 und die Kernaussage.`,
+TIMING: 3 Minuten. Ein Klick: 35 → 100 und die Kernaussage.`,
 e_avdepot: `ZIEL: Schritt 3. Die Marktchance so herleiten, dass der Kunde versteht, warum gerade überall Werbung läuft und warum wir Leute brauchen.
 SO GEHST DU VOR: Hier zeigen wir die laminierte Folie, genau so wie im Kundentermin. Einmal komplett vorführen, die SB schauen zu, wie lange das dauert (Ziel: unter 2 Minuten).
 SO KANNST DU ES SAGEN: „Das Altersvorsorgedepot kommt. Das betrifft fast jeden Haushalt. Darum siehst du gerade überall Werbung von Banken, Neobrokern und Versicherern. Wir sind vorbereitet, unsere Kunden haben es schon. Was uns fehlt, sind Menschen.“
@@ -5214,11 +5220,10 @@ SO GEHST DU VOR: Reihum: Was hat funktioniert? Wo hakt es? Direkt eintippen, lan
 TIMING: 5 Minuten.`,
 e5: `ZIEL: Kapitelstart Teil 5.
 TIMING: 15 Sekunden.`,
-e_plan: `ZIEL: Zeigen, was der Ablauf bis Ende März bringt, wenn wir ihn konsequent fahren.
-SO GEHST DU VOR: Mit den SB die Werte gemeinsam festlegen: Wie viele Empfehlungsgespräche schafft jeder pro Woche realistisch (alle S3, Zuversichtsberatungen, Wachstumsgespräche)? Wie viele Namen pro Gespräch? Die Rechnung läuft live mit.
-SO KANNST DU ES SAGEN: „3 SB, 5 Gespräche pro Woche, 2 Namen pro Gespräch, 15 Wochen: 450 Namen. 90 passen, 45 neue Partner. Damit wären wir allein aus dieser Runde fast bei der Hälfte des Wegs zu 100.“
-HINWEIS: Planungsrechnung mit der Faustregel 100 / 20 / 10. Keine Garantie.
-TIMING: 4 Minuten.`,
+e_plan: `ZIEL: Jeder SB legt sein eigenes Ziel bis Ende März fest. Die Teilnehmer sind nicht aus unserem Team, darum rechnet jeder für sich.
+SO GEHST DU VOR: Einmal vorne mit Beispielwerten zeigen (5 Gespräche pro Woche, 2 Namen, 15 Wochen: 150 Namen, 30 passen, 15 neue Partner). Dann rechnet jeder auf dem Handy auf der Karte „Mein Ziel bis März“ mit seinen eigenen Zahlen und schreibt sein Ziel in einem Satz auf. Zum Schluss speichert jeder das PDF, da steht sein Ziel drin.
+HINWEIS: Faustregel 100 / 20 / 10, keine Garantie.
+TIMING: 6 Minuten.`,
 e_commit: `ZIEL: Verbindlichkeit. Jeder nennt sein nächstes Gespräch und sein Wochenziel.
 SO GEHST DU VOR: Für jeden SB: Wann ist der nächste passende Termin (S3, Zuversichtsberatung, WG)? Mit wem (nur Kürzel)? Wie viele Empfehlungsgespräche pro Woche? Eintragen. Termin für den Check-in in einer Woche direkt ausmachen.
 TIMING: 3 Minuten. Ein Klick für die Kernaussage.`,
@@ -5273,6 +5278,9 @@ e_probe: `ZIEL: Die Momente wieder zusammensetzen. Jeder SB einmal am Stück.
 SO GEHST DU VOR: Du spielst den Kunden und baust einen Einwand nach Wahl ein. Die anderen tippen auf dem Bogen jeden Schritt an. Nach 4 Minuten ein Feedback: Was war stark? Was üben wir weiter? Für den nächsten SB den Timer zurücksetzen.
 TIMING: 15 Minuten bei 3 SB, 10 Minuten bei 2 SB.`
 });
+NOTES.e_commit = `ZIEL: Verbindlichkeit. Jeder nennt sein nächstes Gespräch und sein Wochenziel.
+SO GEHST DU VOR: Jeder sagt laut sein Ziel aus dem Arbeitsblatt und sein nächstes passendes Gespräch (nur Kürzel). Vorne eintragen. Danach speichert jeder das PDF auf dem Handy: Dort steht sein Ziel.
+TIMING: 3 Minuten. Ein Klick für die Kernaussage.`;
 
 /* ------------------------------------------------------------------ Teilnehmer-Akten */
 const sessions = LS.get(P + "sessions", {});
@@ -5509,10 +5517,10 @@ function compute(root = document) {
   });
   ["d", "r"].forEach(k => { const n = BB.filter((_, i) => V(`bb_${k}_${i + 1}`)).length; out(`bb_${k}_sc`, `<b>${n}</b> von ${BB.length} Schritten`, root); });
   { const g = k => { const v = V(k); if (v != null && v !== "") return num(v); const n = document.querySelector(`[data-f="${k}"]`); return n ? num(n.dataset.def) : 0; };
-    const names = Math.round(g("pl_sb") * g("pl_g") * g("pl_n") * g("pl_w")), fit = Math.round(names * 0.2), nw = Math.round(names * 0.1);
-    out("pl_names", fmt(names), root); out("pl_fit", fmt(fit), root); out("pl_new", fmt(nw), root);
-    $$('[data-o="pl_bar"]', root).forEach(e => { e.style.width = Math.min(100, 30 + nw) + "%"; });
-    out("pl_lbl", `30 heute + ${fmt(nw)} neue = <b>${fmt(30 + nw)}</b> von 100`, root); }
+    [["pl_", "pl_"], ["wb_pl_", "wbpl_"]].forEach(([f, o]) => {
+      const names = Math.round(g(f + "g") * g(f + "n") * g(f + "w"));
+      out(o + "names", fmt(names), root); out(o + "fit", fmt(Math.round(names * 0.2)), root); out(o + "new", fmt(Math.round(names * 0.1)), root);
+    }); }
   // Sol-Zustände
   $$("[data-sol]", root).forEach(s => s.classList.toggle("show", !!sols[s.dataset.sol]));
   $$("[data-solbtn]", root).forEach(b => { const on = !!sols[b.dataset.solbtn]; b.classList.toggle("chk", on); if (!b.dataset.lbl) b.dataset.lbl = b.textContent; b.textContent = on ? "Auflösung ausblenden" : b.dataset.lbl; });
@@ -5627,12 +5635,21 @@ function sections() {
   if (ist.length) add(A, "e_ist", "Ist-Stand letzter Monat", { kv: ist });
   const dm = BB.filter((_, i) => V(`bb_d_${i + 1}`)); if (dm.length) add(A, "e_demo", "Demo: gehörte Schritte", { a: dm.join(", ") });
   [["fb_gut", "Das hat funktioniert"], ["fb_hakt", "Hier hakt es noch"], ["fb_satz", "Unser bester Satz"]].forEach(([k, l]) => { if (T(k)) add(A, "e_feedback", l, { a: T(k) }); });
-  if (V("pl_g") || V("pl_n") || V("pl_sb") || V("pl_w")) add(P, "e_plan", "Rechnung bis März", { kv: [["Seniorberater", T("pl_sb") || "3"], ["Gespräche pro SB und Woche", T("pl_g") || "5"], ["Namen pro Gespräch", T("pl_n") || "2"], ["Wochen", T("pl_w") || "15"]] });
+  { const g = (k, d) => num(T(k) || d); const nm = Math.round(g("wb_pl_g", 5) * g("wb_pl_n", 2) * g("wb_pl_w", 15));
+    if (T("wb_pl_g") || T("wb_pl_n") || T("wb_pl_w") || T("wb_ziel")) add(P, "e_plan", "Mein Ziel bis 31. März 2027", { kv: [["Mein Ziel", T("wb_ziel") || "–"], ["Empfehlungsgespräche pro Woche", T("wb_pl_g") || "5"], ["Namen pro Gespräch", T("wb_pl_n") || "2"], ["Wochen", T("wb_pl_w") || "15"], ["Namen", fmt(nm)], ["Passen (20 %)", fmt(Math.round(nm * 0.2))], ["Neue Partner (10 %)", fmt(Math.round(nm * 0.1))]] }); }
+  if (T("wb_d") || T("wb_k") || T("wb_z")) add(P, "e_commit", "Mein nächstes Gespräch", { kv: [["Am", dateDE(V("wb_d")) || "–"], ["Mit", T("wb_k") || "–"]] });
+  { const st = T("wb_ist_t"), se = T("wb_ist_e"); if (st || se) add(A, "e_ist", "Mein Startpunkt", { kv: [["Termine letzter Monat", st || "0"], ["Empfehlungen letzter Monat", se || "0"]] }); }
+  if (T("wb_stolper")) add(A, "e_fahrplan", "Mein Stolperstein", { a: T("wb_stolper") });
+  [["m1", "Die Frage"], ["m3", "Warum der?"], ["m4", "Fünf Ausgänge"], ["m5", "Handy auf den Tisch"], ["m6", "Die Folie"]].forEach(([k, l]) => {
+    const kv = [["Unser Satz", T(`wb_${k}_s`)], ["Da hakt es", T(`wb_${k}_h`)], ["Feedback", T(`wb_${k}_f`)]].filter(x => x[1]);
+    if (kv.length) add(A, k, l, { kv }); });
+  { const kv = EINW.map((e, i) => [e, T("wb_m2_" + i)]).filter(x => x[1]); if (kv.length) add(A, "m2", "Meine Antworten auf Einwände", { kv }); }
+  { const kv = [["Das war stark", T("wb_pr_g")], ["Das übe ich weiter", T("wb_pr_u")]].filter(x => x[1]); if (kv.length) add(A, "e_probe", "Meine Generalprobe", { kv }); }
   const cm = [1, 2, 3].filter(i => V("cm_d" + i) || T("cm_k" + i) || T("cm_z" + i)).map(i => [T("ist_n" + i) || "SB " + i, `${dateDE(V("cm_d" + i)) || "–"} · ${T("cm_k" + i) || "–"} · Wochenziel ${T("cm_z" + i) || "–"}`]);
   if (cm.length) add(P, "e_commit", "Nächstes Gespräch und Wochenziel", { kv: cm });
   const nt = Object.entries(sess.notes).filter(([k, v]) => (v || "").trim()).map(([k, v]) => ({ slide: k, q: titles[k] || k, a: v.trim() }));
+  if (P.length) S.push({ title: "Mein Ziel", items: P });
   if (A.length) S.push({ title: "Training", items: A });
-  if (P.length) S.push({ title: "Unser Plan", items: P });
   if (nt.length) S.push({ title: "Notizen", items: nt });
   return S;
 }
@@ -5909,7 +5926,10 @@ function wbDeck1() {
     mt("m5", "5 · Handy auf den Tisch.", "„Lass es uns jetzt zusammen machen …“", "Nachricht am Tisch oder sauber ablehnen."),
     mt("m6", "6 · Die Folie. 90 Sekunden.", "Mein Rahmen in drei Sätzen", "Ohne Fachchinesisch."),
     wbCard("e_probe", "Meine Generalprobe", `<label class="wbl">Das war stark${wbTa("wb_pr_g", "")}</label><label class="wbl">Das übe ich weiter${wbTa("wb_pr_u", "")}</label>`, "Einmal am Stück."),
-    wbCard("e_commit", "Mein Plan", `<label class="wbl">Empfehlungsgespräche pro Woche${wbIn("wb_z", "5", "number")}</label><label class="wbl">Nächstes Gespräch am${wbIn("wb_d", "", "date")}</label><label class="wbl">Mit (Kürzel)${wbIn("wb_k", "z. B. Kd. M. S.")}</label>`, "Commitment"),
+    wbCard("e_plan", "Mein Ziel bis März", `<label class="wbl">Empfehlungsgespräche pro Woche${wbIn("wb_pl_g", "5", "number", 5)}</label><label class="wbl">Namen pro Gespräch${wbIn("wb_pl_n", "2", "number", 2)}</label><label class="wbl">Wochen bis 31. März${wbIn("wb_pl_w", "15", "number", 15)}</label>
+      <div class="wbcalc"><div><span>Namen</span><b data-o="wbpl_names">–</b></div><div><span>Passen</span><b data-o="wbpl_fit">–</b></div><div class="hot"><span>Neue Partner</span><b data-o="wbpl_new">–</b></div></div>
+      <label class="wbl">Mein Ziel in einem Satz${wbTa("wb_ziel", "z. B. Bis 31. März 5 neue Partner aus Empfehlungen")}</label>`, "Faustregel 100 / 20 / 10. Deine Zahlen, dein Ziel."),
+    wbCard("e_commit", "Mein nächstes Gespräch", `<label class="wbl">Am${wbIn("wb_d", "", "date")}</label><label class="wbl">Mit (Kürzel)${wbIn("wb_k", "z. B. Kd. M. S.")}</label>`, "Danach: PDF speichern."),
     `<section class="wbc"><div class="wbc-k">Notizen</div><h3>Meine Notizen</h3><textarea class="wbi" rows="5" data-nbnote="e_titel" placeholder="Was nehme ich mit?"></textarea></section>`
   ].join("");
 }
