@@ -134,7 +134,7 @@ function load(){
     render(true);
   }).catch(function(){ render(false); });
 }
-function list(){ return Object.keys(store).map(function(k){return store[k];}).sort(function(a,b){ return a.ts<b.ts?-1:1; }); }
+function list(){ return Object.keys(store).map(function(k){return store[k];}).filter(function(x){ return x.name.trim().toLowerCase()!=="test"; }).sort(function(a,b){ return a.ts<b.ts?-1:1; }); }
 function fmtTime(ts){ var d=new Date(ts); return isNaN(d)?"":d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}); }
 function by(x){ return (x.name? x.name+" · " : "")+x.pos+(fmtTime(x.ts)?" · "+fmtTime(x.ts):""); }
 function quotes(ul, items){
