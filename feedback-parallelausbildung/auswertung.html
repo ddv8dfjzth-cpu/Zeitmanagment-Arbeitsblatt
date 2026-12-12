@@ -1,0 +1,213 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#04070C">
+<title>Auswertung Feedback Parallelausbildung 12.12.2026</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Tinos:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--night:#04070C;--line:#22303F;--paper:#F5F7FA;--mute:#98A4B3;--mute2:#5F6C7B;--sky:#009EE3;--skyl:#66AFD7;--sky2:#0079BC;--navy:#00325B;
+  --serif:"Tinos","Times New Roman",serif;--sans:"DM Sans",Arial,Helvetica,sans-serif;--ease:cubic-bezier(.2,.75,.15,1);
+  --glass:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));--gline:rgba(255,255,255,.12);color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{min-height:100vh;background:radial-gradient(100% 50% at 50% -10%,rgba(0,158,227,.25),transparent 60%),var(--night);background-attachment:fixed;color:var(--paper);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.wrap{max-width:1180px;margin:0 auto;padding:28px 22px 60px}
+header{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap}
+header img{height:58px}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--skyl);font-weight:600}
+h1{font-size:clamp(32px,5vw,54px);line-height:1.04;font-weight:700;letter-spacing:-.025em;background:linear-gradient(180deg,#fff 10%,var(--skyl) 130%);-webkit-background-clip:text;background-clip:text;color:transparent;margin:6px 0 6px}
+h2{font-size:24px;font-weight:700;letter-spacing:-.01em;margin-bottom:2px}
+h3{font-size:13px;letter-spacing:.1em;text-transform:uppercase;color:var(--skyl);font-weight:600;margin:18px 0 8px}
+.sub{color:var(--mute);font-size:15px}
+.tools{display:flex;gap:10px;flex-wrap:wrap;margin-top:18px;align-items:center}
+.btn{padding:11px 16px;border-radius:12px;border:1px solid var(--gline);background:rgba(255,255,255,.05);font-weight:600;font-size:14px}
+.btn.pri{background:linear-gradient(180deg,var(--sky),var(--sky2));border-color:var(--sky)}
+.status{font-size:13px;color:var(--mute)}
+.status b{color:var(--paper)}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#3DDC84;margin-right:6px;vertical-align:1px;box-shadow:0 0 10px #3DDC84}
+.dot.off{background:#FF8A8A;box-shadow:0 0 10px #FF8A8A}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin-top:24px}
+.card{background:var(--glass);border:1px solid var(--gline);border-radius:20px;padding:18px}
+.kpi .v{font-size:40px;font-weight:700;letter-spacing:-.02em;line-height:1.05}
+.kpi .l{font-size:13px;color:var(--mute);margin-top:4px}
+.parts{display:grid;grid-template-columns:repeat(auto-fit,minmax(520px,1fr));gap:16px;margin-top:16px}
+@media(max-width:600px){.parts{grid-template-columns:1fr}}
+.ph{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.who{font-family:var(--serif);color:var(--skyl);font-size:18px}
+.avg{text-align:right;flex:0 0 auto}
+.avg .v{font-size:44px;font-weight:700;line-height:1;letter-spacing:-.02em}
+.avg .l{font-size:12px;color:var(--mute)}
+.dist{display:grid;gap:5px;margin-top:14px}
+.dr{display:grid;grid-template-columns:22px 1fr 30px;gap:8px;align-items:center;font-size:13px}
+.dr .t{height:14px;border-radius:7px;background:rgba(255,255,255,.06);overflow:hidden}
+.dr .t i{display:block;height:100%;border-radius:7px;background:linear-gradient(90deg,var(--sky2),var(--sky));transition:width .6s var(--ease)}
+.dr .c{color:var(--mute);text-align:right}
+ul.quotes{list-style:none;display:grid;gap:6px}
+ul.quotes li{font-size:14px;line-height:1.4;padding:9px 12px;border-radius:12px;background:rgba(0,0,0,.25);border:1px solid var(--line)}
+ul.quotes li small{display:block;color:var(--mute2);font-size:11.5px;margin-top:3px}
+.empty{color:var(--mute2);font-size:13px;font-style:italic}
+details summary{cursor:pointer;color:var(--skyl);font-size:13px;margin-top:8px}
+.section{margin-top:28px}
+.pos{display:grid;gap:6px;margin-top:6px}
+.qr{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.qr img{width:170px;height:170px;border-radius:14px;background:#fff;padding:6px}
+.qr a{color:var(--skyl);word-break:break-all;font-size:14px}
+#beamer{position:fixed;inset:0;background:var(--night);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:24px;z-index:9;text-align:center;padding:30px}
+#beamer img{width:min(62vh,80vw);height:auto;background:#fff;border-radius:24px;padding:14px}
+#beamer h1{font-size:clamp(34px,6vw,70px)}
+.hidden{display:none!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="kicker">Parallelausbildung · Samstag, 12.12.2026 · Hildesheim</div>
+      <h1>Feedback-Auswertung</h1>
+      <div class="status" id="status">Lade Antworten …</div>
+    </div>
+    <img src="logo-white.png" alt="tecis">
+  </header>
+  <div class="tools">
+    <button class="btn pri" id="reload">Aktualisieren</button>
+    <button class="btn" id="csv">Als Excel (CSV) speichern</button>
+    <button class="btn" id="showqr">QR-Code für den Beamer</button>
+  </div>
+
+  <div class="kpis" id="kpis"></div>
+  <div class="parts" id="parts"></div>
+
+  <div class="section parts" style="grid-template-columns:repeat(auto-fit,minmax(360px,1fr))">
+    <div class="card"><h2>Wünsche für die nächste Parallelausbildung</h2><ul class="quotes" id="wishes" style="margin-top:12px"></ul></div>
+    <div class="card"><h2>Wer hat geantwortet?</h2><div class="pos" id="positions"></div>
+      <h3>Teilnehmer mit Namen</h3><div class="sub" id="names"></div>
+      <h3>Link zur Umfrage</h3>
+      <div class="qr"><img src="qr.png" alt="QR-Code zur Umfrage"><a id="surveyLink" href="./" target="_blank"></a></div>
+    </div>
+  </div>
+</div>
+<div id="beamer" class="hidden" role="dialog" aria-label="QR-Code">
+  <div class="kicker">Parallelausbildung · 12.12.2026</div>
+  <h1>Wie war dein Tag?</h1>
+  <img src="qr.png" alt="QR-Code zur Umfrage">
+  <div class="sub">Handy-Kamera drauf, 3 Minuten, fertig. Danke!</div>
+  <button class="btn" id="closeqr">Schließen</button>
+</div>
+<script>
+(function(){
+"use strict";
+var TOPIC_URL = "https://ntfy.sh/tecis-pa-feedback-c51cc30e3c93b98e10bd";
+var ARCHIVE = "tecisPA2612_archive";
+var PARTS = [
+  {who:"Nico Steeg", title:"Entwicklung von Kunden (Verkaufstraining) Part I + II"},
+  {who:"Catalin Mladiu & Luis Dittrich", title:"Führung und Aktivierung als junge FK"},
+  {who:"Katharina", title:"Aktivpart I + II"},
+  {who:"Kevin Meckmann", title:"Mindset als Standortleiter"}
+];
+var surveyUrl = new URL("./", location.href).href;
+var sl = document.getElementById("surveyLink"); sl.textContent = surveyUrl; sl.href = surveyUrl;
+
+var store = {};
+try{ store = JSON.parse(localStorage.getItem(ARCHIVE)||"{}") || {}; }catch(e){ store = {}; }
+
+function el(tag, cls, text){ var n=document.createElement(tag); if(cls) n.className=cls; if(text!=null) n.textContent=text; return n; }
+function clean(r){
+  if(!r || typeof r!=="object" || !Array.isArray(r.r)) return null;
+  var s = function(v){ return String(v==null?"":v).slice(0,300); };
+  return {id:s(r.id), ts:s(r.ts), pos:s(r.pos)||"–", name:s(r.name), w:s(r.w),
+    r:PARTS.map(function(_,i){ var x=r.r[i]||[]; var g=parseInt(x[0],10); return {g:(g>=1&&g<=6)?g:0, aha:s(x[1]), gut:s(x[2]), fehlt:s(x[3])}; })};
+}
+function load(){
+  var st = document.getElementById("status");
+  st.textContent = "Lade Antworten …";
+  fetch(TOPIC_URL+"/json?poll=1&since=all",{cache:"no-store"}).then(function(r){ if(!r.ok) throw new Error(r.status); return r.text(); }).then(function(txt){
+    txt.split("\n").forEach(function(line){
+      if(!line.trim()) return;
+      try{ var m = JSON.parse(line); if(m.event!=="message" || !m.message) return; var d = clean(JSON.parse(m.message)); if(d){ if(!d.id) d.id = m.id; store[d.id] = d; } }catch(e){}
+    });
+    try{ localStorage.setItem(ARCHIVE, JSON.stringify(store)); }catch(e){}
+    render(true);
+  }).catch(function(){ render(false); });
+}
+function list(){ return Object.keys(store).map(function(k){return store[k];}).sort(function(a,b){ return a.ts<b.ts?-1:1; }); }
+function fmtTime(ts){ var d=new Date(ts); return isNaN(d)?"":d.toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit"}); }
+function by(x){ return (x.name? x.name+" · " : "")+x.pos+(fmtTime(x.ts)?" · "+fmtTime(x.ts):""); }
+function quotes(ul, items){
+  ul.innerHTML="";
+  if(!items.length){ ul.appendChild(el("li","empty","Noch keine Antworten.")); return; }
+  items.forEach(function(it){ var li=el("li",null,it.t); li.appendChild(el("small",null,it.by)); ul.appendChild(li); });
+}
+function render(online){
+  var L = list();
+  var st = document.getElementById("status"); st.innerHTML="";
+  var dot = el("span","dot"+(online?"":" off")); st.appendChild(dot);
+  st.appendChild(el("b",null,L.length+" Antworten"));
+  st.appendChild(document.createTextNode(online ? " · live, zuletzt aktualisiert "+new Date().toLocaleTimeString("de-DE",{hour:"2-digit",minute:"2-digit",second:"2-digit"})+" · aktualisiert sich alle 20 Sekunden" : " · Server gerade nicht erreichbar, zeige gespeicherte Antworten dieses Geräts"));
+
+  // KPIs
+  var kp = document.getElementById("kpis"); kp.innerHTML="";
+  var all=[]; L.forEach(function(x){ x.r.forEach(function(p){ if(p.g) all.push(p.g); }); });
+  var avgAll = all.length ? (all.reduce(function(a,b){return a+b;},0)/all.length) : null;
+  var best = null; PARTS.forEach(function(P,i){ var g=L.map(function(x){return x.r[i].g;}).filter(Boolean); if(g.length){ var a=g.reduce(function(s,v){return s+v;},0)/g.length; if(!best||a<best.a) best={a:a,who:P.who}; } });
+  [[String(L.length),"Antworten"],[avgAll?avgAll.toFixed(2).replace(".",","):"–","Durchschnittsnote des Tages"],[best?best.a.toFixed(2).replace(".",","):"–", best?"Beste Note: "+best.who:"Beste Note"],[String(L.filter(function(x){return x.name;}).length),"mit Namen"]].forEach(function(k){
+    var c=el("div","card kpi"); c.appendChild(el("div","v",k[0])); c.appendChild(el("div","l",k[1])); kp.appendChild(c);
+  });
+
+  // Parts
+  var wrap = document.getElementById("parts"); wrap.innerHTML="";
+  PARTS.forEach(function(P,i){
+    var c=el("div","card");
+    var ph=el("div","ph"); var left=el("div"); left.appendChild(el("div","kicker","Part "+(i+1))); left.appendChild(el("h2",null,P.title)); left.appendChild(el("div","who",P.who));
+    var g=L.map(function(x){return x.r[i].g;}).filter(Boolean);
+    var a=g.length? g.reduce(function(s,v){return s+v;},0)/g.length : null;
+    var av=el("div","avg"); av.appendChild(el("div","v",a?a.toFixed(2).replace(".",","):"–")); av.appendChild(el("div","l","Ø Note · "+g.length+" Stimmen"));
+    ph.appendChild(left); ph.appendChild(av); c.appendChild(ph);
+    var dist=el("div","dist"); var max=0, cnt=[0,0,0,0,0,0]; g.forEach(function(v){cnt[v-1]++;}); max=Math.max.apply(null,cnt)||1;
+    cnt.forEach(function(n,k){ var r=el("div","dr"); r.appendChild(el("span",null,String(k+1))); var t=el("div","t"); var bar=el("i"); bar.style.width=(n/max*100)+"%"; t.appendChild(bar); r.appendChild(t); r.appendChild(el("span","c",String(n))); dist.appendChild(r); });
+    c.appendChild(dist);
+    [["aha","Aha-Effekte"],["gut","Besonders gefallen"],["fehlt","Hat gefehlt"]].forEach(function(f){
+      c.appendChild(el("h3",null,f[1]));
+      var ul=el("ul","quotes");
+      quotes(ul, L.filter(function(x){return x.r[i][f[0]].trim();}).map(function(x){return {t:x.r[i][f[0]], by:by(x)};}));
+      c.appendChild(ul);
+    });
+    wrap.appendChild(c);
+  });
+
+  quotes(document.getElementById("wishes"), L.filter(function(x){return x.w.trim();}).map(function(x){return {t:x.w,by:by(x)};}));
+
+  var pc={}; L.forEach(function(x){ pc[x.pos]=(pc[x.pos]||0)+1; });
+  var pw=document.getElementById("positions"); pw.innerHTML="";
+  var pmax=Math.max.apply(null,Object.keys(pc).map(function(k){return pc[k];}).concat([1]));
+  Object.keys(pc).sort(function(a,b){return pc[b]-pc[a];}).forEach(function(k){
+    var r=el("div","dr"); r.style.gridTemplateColumns="150px 1fr 30px"; r.appendChild(el("span",null,k)); var t=el("div","t"); var b=el("i"); b.style.width=(pc[k]/pmax*100)+"%"; t.appendChild(b); r.appendChild(t); r.appendChild(el("span","c",String(pc[k]))); pw.appendChild(r);
+  });
+  if(!L.length) pw.appendChild(el("div","empty","Noch keine Antworten."));
+  var nm=L.filter(function(x){return x.name;}).map(function(x){return x.name+" ("+x.pos+")";});
+  document.getElementById("names").textContent = nm.length ? nm.join(", ") : "–";
+}
+function csv(){
+  var L=list(); var sep=";";
+  var q=function(v){ v=String(v==null?"":v); if(/^[=+\-@]/.test(v)) v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; };
+  var head=["Zeit","Position","Name"];
+  PARTS.forEach(function(P){ ["Note","Aha-Effekt","Gefallen","Gefehlt"].forEach(function(h){ head.push(P.who+" – "+h); }); });
+  head.push("Wunsch nächste Parallelausbildung");
+  var rows=[head.map(q).join(sep)];
+  L.forEach(function(x){ var r=[new Date(x.ts).toLocaleString("de-DE"),x.pos,x.name]; x.r.forEach(function(p){ r.push(p.g||"",p.aha,p.gut,p.fehlt); }); r.push(x.w); rows.push(r.map(q).join(sep)); });
+  var blob=new Blob(["﻿"+rows.join("\r\n")],{type:"text/csv;charset=utf-8"});
+  var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="Feedback_Parallelausbildung_2026-12-12.csv"; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
+}
+document.getElementById("reload").onclick=load;
+document.getElementById("csv").onclick=csv;
+document.getElementById("showqr").onclick=function(){ document.getElementById("beamer").classList.remove("hidden"); };
+document.getElementById("closeqr").onclick=function(){ document.getElementById("beamer").classList.add("hidden"); };
+render(true); load(); setInterval(load,20000);
+})();
+</script>
+</body>
+</html>
