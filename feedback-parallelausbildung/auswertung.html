@@ -53,6 +53,13 @@ ul.quotes li small{display:block;color:var(--mute2);font-size:11.5px;margin-top:
 .empty{color:var(--mute2);font-size:13px;font-style:italic}
 details summary{cursor:pointer;color:var(--skyl);font-size:13px;margin-top:8px}
 .section{margin-top:28px}
+.aknums{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin-bottom:10px}
+.ak{padding:12px;border-radius:14px;background:rgba(0,0,0,.25);border:1px solid var(--line)}
+.ak .v{font-size:30px;font-weight:700;line-height:1.05}.ak .l{font-size:12px;color:var(--mute);margin-top:3px}
+table.aktab{width:100%;border-collapse:collapse;font-size:14px}
+.aktab th{text-align:left;font-size:12px;color:var(--mute);font-weight:600;padding:6px 8px;border-bottom:1px solid var(--line)}
+.aktab td{padding:8px;border-bottom:1px solid rgba(255,255,255,.05)}
+.aktab td:not(:first-child),.aktab th:not(:first-child){text-align:right;width:70px}
 .pos{display:grid;gap:6px;margin-top:6px}
 .qr{display:flex;gap:18px;align-items:center;flex-wrap:wrap}
 .qr img{width:170px;height:170px;border-radius:14px;background:#fff;padding:6px}
@@ -95,7 +102,7 @@ details summary{cursor:pointer;color:var(--skyl);font-size:13px;margin-top:8px}
   <div class="kicker">Parallelausbildung · 12.12.2026</div>
   <h1>Wie war dein Tag?</h1>
   <img src="qr.png" alt="QR-Code zur Umfrage">
-  <div class="sub">Handy-Kamera drauf, 3 Minuten, fertig. Danke!</div>
+  <div class="sub">Handy-Kamera drauf, 5 Minuten, fertig. Danke!</div>
   <button class="btn" id="closeqr">Schließen</button>
 </div>
 <script>
@@ -105,10 +112,12 @@ var TOPIC_URL = "https://ntfy.sh/tecis-pa-feedback-c51cc30e3c93b98e10bd";
 var ARCHIVE = "tecisPA2612_archive";
 var PARTS = [
   {who:"Nico Steeg", title:"Entwicklung von Kunden (Verkaufstraining) Part I + II"},
-  {who:"Catalin Mladiu & Luis Dittrich", title:"Führung und Aktivierung als junge FK"},
-  {who:"Katharina", title:"Aktivpart I + II"},
+  {who:"Catalin Mladiu", title:"Führung und Aktivierung als junge FK"},
+  {who:"Luis Dittrich", title:"Führung und Aktivierung als junge FK"},
+  {who:"Katharina", title:"Aktivpart I + II", aktiv:true},
   {who:"Kevin Meckmann", title:"Mindset als Standortleiter"}
 ];
+var AK = [["anrufe","Anrufe"],["erreicht","Erreicht"],["s1","S1-Termine"],["wg","WG-Termine"]];
 var surveyUrl = new URL("./", location.href).href;
 var sl = document.getElementById("surveyLink"); sl.textContent = surveyUrl; sl.href = surveyUrl;
 
@@ -117,10 +126,10 @@ try{ store = JSON.parse(localStorage.getItem(ARCHIVE)||"{}") || {}; }catch(e){ s
 
 function el(tag, cls, text){ var n=document.createElement(tag); if(cls) n.className=cls; if(text!=null) n.textContent=text; return n; }
 function clean(r){
-  if(!r || typeof r!=="object" || !Array.isArray(r.r)) return null;
+  if(!r || typeof r!=="object" || !Array.isArray(r.r) || r.r.length!==PARTS.length) return null;
   var s = function(v){ return String(v==null?"":v).slice(0,300); };
   return {id:s(r.id), ts:s(r.ts), pos:s(r.pos)||"–", name:s(r.name), w:s(r.w),
-    r:PARTS.map(function(_,i){ var x=r.r[i]||[]; var g=parseInt(x[0],10); return {g:(g>=1&&g<=6)?g:0, aha:s(x[1]), gut:s(x[2]), fehlt:s(x[3])}; })};
+    r:PARTS.map(function(P,i){ var x=r.r[i]||[]; var g=parseInt(x[0],10); g=(g>=1&&g<=6)?g:0; var n=function(v){ v=parseInt(v,10); return isNaN(v)?0:Math.max(0,Math.min(999,v)); }; return P.aktiv ? {g:g, aha:"",gut:"",fehlt:"", anrufe:n(x[1]), erreicht:n(x[2]), s1:n(x[3]), wg:n(x[4])} : {g:g, aha:s(x[1]), gut:s(x[2]), fehlt:s(x[3])}; })};
 }
 function load(){
   var st = document.getElementById("status");
@@ -170,6 +179,21 @@ function render(online){
     var dist=el("div","dist"); var max=0, cnt=[0,0,0,0,0,0]; g.forEach(function(v){cnt[v-1]++;}); max=Math.max.apply(null,cnt)||1;
     cnt.forEach(function(n,k){ var r=el("div","dr"); r.appendChild(el("span",null,String(k+1))); var t=el("div","t"); var bar=el("i"); bar.style.width=(n/max*100)+"%"; t.appendChild(bar); r.appendChild(t); r.appendChild(el("span","c",String(n))); dist.appendChild(r); });
     c.appendChild(dist);
+    if(P.aktiv){
+      var sum={}; AK.forEach(function(a){ sum[a[0]]=L.reduce(function(t,x){return t+(x.r[i][a[0]]||0);},0); });
+      c.appendChild(el("h3",null,"Zahlen aus dem Aktivpart (Summe aller Teilnehmer)"));
+      var g4=el("div","aknums");
+      AK.forEach(function(a){ var b=el("div","ak"); b.appendChild(el("div","v",String(sum[a[0]]))); b.appendChild(el("div","l",a[1]+(L.length?" · Ø "+(sum[a[0]]/L.length).toFixed(1).replace(".",","):""))); g4.appendChild(b); });
+      c.appendChild(g4);
+      var pct=function(a,b){ return b? Math.round(a/b*100)+" %" : "–"; };
+      c.appendChild(el("div","sub","Erreichquote "+pct(sum.erreicht,sum.anrufe)+" · S1 pro Erreichten "+pct(sum.s1,sum.erreicht)+" · WG pro Erreichten "+pct(sum.wg,sum.erreicht)));
+      c.appendChild(el("h3",null,"Pro Teilnehmer"));
+      var tb=el("table","aktab"); var hr=el("tr"); ["Wer","Anrufe","Erreicht","S1","WG"].forEach(function(h){ hr.appendChild(el("th",null,h)); }); tb.appendChild(hr);
+      L.slice().sort(function(a,b){ return (b.r[i].s1+b.r[i].wg)-(a.r[i].s1+a.r[i].wg) || b.r[i].anrufe-a.r[i].anrufe; }).forEach(function(x){ var tr=el("tr"); tr.appendChild(el("td",null,(x.name||"ohne Name")+" · "+x.pos)); AK.forEach(function(a){ tr.appendChild(el("td",null,String(x.r[i][a[0]]))); }); tb.appendChild(tr); });
+      if(!L.length){ var tr=el("tr"); var td=el("td","empty","Noch keine Antworten."); td.colSpan=5; tr.appendChild(td); tb.appendChild(tr); }
+      c.appendChild(tb);
+      wrap.appendChild(c); return;
+    }
     [["aha","Aha-Effekte"],["gut","Besonders gefallen"],["fehlt","Hat gefehlt"]].forEach(function(f){
       c.appendChild(el("h3",null,f[1]));
       var ul=el("ul","quotes");
@@ -185,7 +209,7 @@ function render(online){
   var pw=document.getElementById("positions"); pw.innerHTML="";
   var pmax=Math.max.apply(null,Object.keys(pc).map(function(k){return pc[k];}).concat([1]));
   Object.keys(pc).sort(function(a,b){return pc[b]-pc[a];}).forEach(function(k){
-    var r=el("div","dr"); r.style.gridTemplateColumns="150px 1fr 30px"; r.appendChild(el("span",null,k)); var t=el("div","t"); var b=el("i"); b.style.width=(pc[k]/pmax*100)+"%"; t.appendChild(b); r.appendChild(t); r.appendChild(el("span","c",String(pc[k]))); pw.appendChild(r);
+    var r=el("div","dr"); r.style.gridTemplateColumns="170px 1fr 30px"; r.appendChild(el("span",null,k)); var t=el("div","t"); var b=el("i"); b.style.width=(pc[k]/pmax*100)+"%"; t.appendChild(b); r.appendChild(t); r.appendChild(el("span","c",String(pc[k]))); pw.appendChild(r);
   });
   if(!L.length) pw.appendChild(el("div","empty","Noch keine Antworten."));
   var nm=L.filter(function(x){return x.name;}).map(function(x){return x.name+" ("+x.pos+")";});
@@ -195,10 +219,10 @@ function csv(){
   var L=list(); var sep=";";
   var q=function(v){ v=String(v==null?"":v); if(/^[=+\-@]/.test(v)) v="'"+v; return '"'+v.replace(/"/g,'""')+'"'; };
   var head=["Zeit","Position","Name"];
-  PARTS.forEach(function(P){ ["Note","Aha-Effekt","Gefallen","Gefehlt"].forEach(function(h){ head.push(P.who+" – "+h); }); });
+  PARTS.forEach(function(P){ (P.aktiv?["Note","Anrufe","Erreicht","S1-Termine","WG-Termine"]:["Note","Aha-Effekt","Gefallen","Gefehlt"]).forEach(function(h){ head.push(P.who+" – "+h); }); });
   head.push("Wunsch nächste Parallelausbildung");
   var rows=[head.map(q).join(sep)];
-  L.forEach(function(x){ var r=[new Date(x.ts).toLocaleString("de-DE"),x.pos,x.name]; x.r.forEach(function(p){ r.push(p.g||"",p.aha,p.gut,p.fehlt); }); r.push(x.w); rows.push(r.map(q).join(sep)); });
+  L.forEach(function(x){ var r=[new Date(x.ts).toLocaleString("de-DE"),x.pos,x.name]; x.r.forEach(function(p,i){ if(PARTS[i].aktiv) r.push(p.g||"",p.anrufe,p.erreicht,p.s1,p.wg); else r.push(p.g||"",p.aha,p.gut,p.fehlt); }); r.push(x.w); rows.push(r.map(q).join(sep)); });
   var blob=new Blob(["﻿"+rows.join("\r\n")],{type:"text/csv;charset=utf-8"});
   var a=document.createElement("a"); a.href=URL.createObjectURL(blob); a.download="Feedback_Parallelausbildung_2026-12-12.csv"; document.body.appendChild(a); a.click(); setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); },500);
 }

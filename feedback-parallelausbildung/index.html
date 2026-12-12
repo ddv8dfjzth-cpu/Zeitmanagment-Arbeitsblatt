@@ -41,6 +41,7 @@ h2{font-size:clamp(24px,6.8vw,32px);line-height:1.1;font-weight:700;letter-spaci
 .time{font-size:13px;color:var(--mute2);margin-top:4px}
 .card{background:var(--glass);border:1px solid var(--gline);border-radius:22px;padding:18px 16px;margin-top:16px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
 .q{font-weight:600;font-size:16px;margin-bottom:10px;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.q small.req{color:var(--sky)}
 .q small{font-weight:500;font-size:12px;color:var(--mute2);white-space:nowrap}
 .req{color:var(--sky)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -55,6 +56,12 @@ h2{font-size:clamp(24px,6.8vw,32px);line-height:1.1;font-weight:700;letter-spaci
 .grade[aria-pressed="true"] span{color:#E6F6FD}
 input[type=text],textarea{width:100%;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:14px;padding:13px 14px;font-size:16px;line-height:1.4;transition:border-color .2s}
 textarea{min-height:84px;resize:vertical}
+textarea.bad,input.bad{border-color:#FF8A8A!important}
+.nums{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.num{display:flex;flex-direction:column;gap:6px;font-size:14px;color:var(--mute);font-weight:500}
+.num input{width:100%;background:rgba(0,0,0,.28);border:1px solid var(--line);border-radius:14px;padding:14px;font-size:26px;font-weight:700;text-align:center;-moz-appearance:textfield}
+.num input:focus{outline:none;border-color:var(--sky)}
+.num input::-webkit-outer-spin-button,.num input::-webkit-inner-spin-button{-webkit-appearance:none;margin:0}
 input:focus,textarea:focus{outline:none;border-color:var(--sky)}
 input::placeholder,textarea::placeholder{color:var(--mute2)}
 .count{font-size:11px;color:var(--mute2);text-align:right;margin-top:4px}
@@ -101,19 +108,21 @@ input::placeholder,textarea::placeholder{color:var(--mute2)}
 (function(){
 "use strict";
 var ENDPOINT = "https://ntfy.sh/tecis-pa-feedback-c51cc30e3c93b98e10bd";
-var STORE = "tecisPA2612_draft", SENT = "tecisPA2612_sent";
+var STORE = "tecisPA2612_draft3", SENT = "tecisPA2612_sent";
 var MAXLEN = 240;
 
-var POSITIONS = ["Trainee","Juniorberater/in","Berater/in","Seniorberater/in","Teamleiter/in","Sonstiges"];
+var POSITIONS = ["Trainee","Juniorberater/in","Berater/in","Seniorberater/in","Teamleiter/in","Regional Manager","Repräsentanzleiter/in","Branch Manager","Sonstiges"];
 var PARTS = [
   {who:"Nico Steeg", title:"Entwicklung von Kunden (Verkaufstraining) Part I + II", time:"10:15 – 13:15"},
-  {who:"Catalin Mladiu & Luis Dittrich", title:"Führung und Aktivierung als junge FK", time:"14:15 – 15:15"},
-  {who:"Katharina", title:"Aktivpart I + II", time:"15:15 – 17:15"},
+  {who:"Catalin Mladiu", title:"Führung und Aktivierung als junge FK", time:"14:15 – 15:15"},
+  {who:"Luis Dittrich", title:"Führung und Aktivierung als junge FK", time:"14:15 – 15:15"},
+  {who:"Katharina", title:"Aktivpart I + II", time:"15:15 – 17:15", aktiv:true},
   {who:"Kevin Meckmann", title:"Mindset als Standortleiter", time:"17:30 – 19:00"}
 ];
+var AKTIV = [{k:"anrufe",l:"Anrufe"},{k:"erreicht",l:"Erreicht"},{k:"s1",l:"S1-Termine"},{k:"wg",l:"WG-Termine"}];
 var GRADE_TXT = ["sehr gut","gut","befriedigend","ausreichend","mangelhaft","ungenügend"];
 
-var blank = function(){ return {pos:"",posOther:"",name:"",parts:PARTS.map(function(){return {g:0,aha:"",gut:"",fehlt:""};}),wunsch:""}; };
+var blank = function(){ return {pos:"",posOther:"",name:"",parts:PARTS.map(function(){return {g:0,aha:"",gut:"",fehlt:"",anrufe:"",erreicht:"",s1:"",wg:""};}),wunsch:""}; };
 var data = blank(), step = 0, sending = false;
 try{ var d = JSON.parse(localStorage.getItem(STORE)||"null"); if(d && d.parts && d.parts.length===PARTS.length){ data = d; } }catch(e){}
 var save = function(){ try{ localStorage.setItem(STORE, JSON.stringify(data)); }catch(e){} };
@@ -132,11 +141,12 @@ function textField(label, value, onInput, opts){
   var f = el("div",{cls:"field"});
   var q = el("label",{cls:"q"}); q.appendChild(document.createTextNode(label));
   if(opts.hint) q.appendChild(el("small",{text:opts.hint}));
+  if(opts.req) q.appendChild(el("small",{cls:"req",text:"Pflicht"}));
   var inp = opts.single ? el("input",{type:"text",maxlength:String(opts.max||MAXLEN),placeholder:opts.ph||"",autocomplete:opts.ac||"off"}) : el("textarea",{maxlength:String(MAXLEN),placeholder:opts.ph||"",rows:"3"});
   inp.value = value||"";
   var c = el("div",{cls:"count"});
   var upd = function(){ c.textContent = opts.single ? "" : (inp.value.length+" / "+MAXLEN); };
-  inp.addEventListener("input",function(){ onInput(inp.value); upd(); save(); });
+  inp.addEventListener("input",function(){ onInput(inp.value); upd(); save(); if(inp.value.trim()) inp.classList.remove("bad"); });
   upd(); f.appendChild(q); f.appendChild(inp); if(!opts.single) f.appendChild(c);
   var id = "f"+Math.random().toString(36).slice(2); inp.id=id; q.setAttribute("for",id);
   return f;
@@ -152,7 +162,7 @@ function render(){
 
   if(step===0){
     s.appendChild(el("h1",{text:"Wie war dein Tag?"}));
-    s.appendChild(el("p",{cls:"sub",text:"Dein ehrliches Feedback zur Parallelausbildung hilft uns, die nächste noch besser zu machen. Dauert etwa 3 Minuten."}));
+    s.appendChild(el("p",{cls:"sub",text:"Dein ehrliches Feedback zur Parallelausbildung hilft uns, die nächste noch besser zu machen. Dauert etwa 5 Minuten."}));
     var ov = el("div",{cls:"overview"});
     PARTS.forEach(function(p,i){ ov.appendChild(el("div",{cls:"ov"},[el("span",{cls:"n",text:String(i+1)}), el("div",null,[document.createTextNode(p.who), el("small",{text:p.title})])])); });
     s.appendChild(ov);
@@ -188,10 +198,27 @@ function render(){
     c1.appendChild(g);
     var sc = el("div",{cls:"scale"}); sc.appendChild(el("span",{text:"1 = sehr gut"})); sc.appendChild(el("span",{text:"6 = ungenügend"})); c1.appendChild(sc);
     s.appendChild(c1);
+    if(P.aktiv){
+      var ca = el("div",{cls:"card"});
+      ca.appendChild(el("div",{cls:"q",text:"Deine Zahlen aus dem Aktivpart"}));
+      var gr = el("div",{cls:"nums"});
+      AKTIV.forEach(function(A){
+        var f = el("label",{cls:"num"});
+        f.appendChild(el("span",{text:A.l}));
+        var inp = el("input",{type:"number",inputmode:"numeric",min:"0",max:"999",step:"1",placeholder:"0"});
+        inp.value = R[A.k]; inp.oninput = function(){ R[A.k] = inp.value; save(); if(inp.value!=="") inp.classList.remove("bad"); };
+        f.appendChild(inp); gr.appendChild(f);
+      });
+      ca.appendChild(gr);
+      s.appendChild(ca);
+      s.appendChild(el("div",{cls:"err",id:"err"}));
+      nextB.textContent = "Weiter";
+      app.appendChild(s); window.scrollTo({top:0,behavior:"smooth"}); return;
+    }
     var c2 = el("div",{cls:"card"});
-    c2.appendChild(textField("Was war dein Aha-Effekt?", R.aha, function(v){R.aha=v;}, {ph:"Der eine Gedanke, den du mitnimmst …"}));
-    c2.appendChild(textField("Was hat dir besonders gefallen?", R.gut, function(v){R.gut=v;}, {ph:"Inhalt, Übung, Art des Vortrags …"}));
-    c2.appendChild(textField("Was hat dir gefehlt?", R.fehlt, function(v){R.fehlt=v;}, {ph:"Was hätte es noch besser gemacht?"}));
+    c2.appendChild(textField("Was war dein Aha-Effekt?", R.aha, function(v){R.aha=v;}, {req:true,ph:"Der eine Gedanke, den du mitnimmst …"}));
+    c2.appendChild(textField("Was hat dir besonders gefallen?", R.gut, function(v){R.gut=v;}, {req:true,ph:"Inhalt, Übung, Art des Vortrags …"}));
+    c2.appendChild(textField("Was hat dir gefehlt?", R.fehlt, function(v){R.fehlt=v;}, {req:true,ph:"Was hätte es noch besser gemacht?"}));
     s.appendChild(c2);
     s.appendChild(el("div",{cls:"err",id:"err"}));
     nextB.textContent = "Weiter";
@@ -199,7 +226,7 @@ function render(){
     s.appendChild(el("div",{cls:"kicker",text:"Zum Schluss"}));
     s.appendChild(el("h2",{text:"Was wünschst du dir für die nächste Parallelausbildung?"}));
     var c3 = el("div",{cls:"card"});
-    c3.appendChild(textField("Dein Wunsch", data.wunsch, function(v){data.wunsch=v;}, {ph:"Themen, Referenten, Ablauf, Ort …"}));
+    c3.appendChild(textField("Dein Wunsch", data.wunsch, function(v){data.wunsch=v;}, {req:true,ph:"Themen, Referenten, Ablauf, Ort …"}));
     s.appendChild(c3);
     s.appendChild(el("p",{cls:"privacy",text:"Deine Antworten gehen an die Organisatoren der Parallelausbildung und werden nur für die Auswertung dieses Tages genutzt."}));
     s.appendChild(el("div",{cls:"err",id:"err"}));
@@ -220,10 +247,23 @@ function renderDone(already){
   s.appendChild(a);
   app.appendChild(s);
 }
+function markEmpty(){ Array.prototype.forEach.call(app.querySelectorAll("textarea"),function(t){ t.classList.toggle("bad",!t.value.trim()); }); var f=app.querySelector("textarea.bad"); if(f) f.focus(); }
 function validate(){
   var e = document.getElementById("err");
   if(step===0 && !data.pos){ e.textContent = "Bitte wähle deine Position."; return false; }
-  if(step>=1 && step<=PARTS.length && !data.parts[step-1].g){ e.textContent = "Bitte gib eine Schulnote von 1 bis 6."; return false; }
+  if(step>=1 && step<=PARTS.length){
+    var R = data.parts[step-1];
+    if(!R.g){ e.textContent = "Bitte gib eine Schulnote von 1 bis 6."; return false; }
+    if(PARTS[step-1].aktiv){
+      var miss = false; Array.prototype.forEach.call(app.querySelectorAll(".num input"),function(x){ var bad = x.value==="" || +x.value<0; x.classList.toggle("bad",bad); if(bad) miss = true; });
+      if(miss){ e.textContent = "Bitte trag alle vier Zahlen ein (auch 0)."; return false; }
+      if(+R.erreicht > +R.anrufe){ e.textContent = "Erreicht kann nicht größer sein als Anrufe."; return false; }
+      return true;
+    }
+    if(!R.aha.trim() || !R.gut.trim() || !R.fehlt.trim()){ e.textContent = "Bitte füll alle drei Felder aus (Aha-Effekt, gefallen, gefehlt)."; markEmpty(); return false; }
+  }
+  if(step===PARTS.length+1 && !data.wunsch.trim()){ e.textContent = "Bitte schreib deinen Wunsch für die nächste Parallelausbildung."; markEmpty(); return false; }
+  if(step===0 && data.pos==="Sonstiges" && !data.posOther.trim()){ e.textContent = "Bitte schreib kurz, welche Position."; return false; }
   return true;
 }
 function payload(){
@@ -231,7 +271,7 @@ function payload(){
   return JSON.stringify({v:1,id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),ts:new Date().toISOString(),
     pos: data.pos==="Sonstiges" && t(data.posOther,60) ? "Sonstiges: "+t(data.posOther,60) : data.pos,
     name:t(data.name,60),
-    r:data.parts.map(function(p){ return [p.g,t(p.aha),t(p.gut),t(p.fehlt)]; }),
+    r:data.parts.map(function(p,i){ var n=function(v){ v=parseInt(v,10); return isNaN(v)?0:Math.max(0,Math.min(999,v)); }; return PARTS[i].aktiv ? [p.g,n(p.anrufe),n(p.erreicht),n(p.s1),n(p.wg)] : [p.g,t(p.aha),t(p.gut),t(p.fehlt)]; }),
     w:t(data.wunsch)});
 }
 function send(){
