@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#04070C">
+<title>AV-Depot Workshop · Die 497-€-Rechnung</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Tinos:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--night:#04070C;--card:#0F1A29;--line:#22303F;--paper:#F5F7FA;--mute:#98A4B3;--sky:#009EE3;--skyl:#66AFD7;--sky2:#0079BC;--navy:#00325B;--ok:#3DDC97;--warn:#FFB547;
+--serif:"Tinos","Times New Roman",serif;--sans:"DM Sans",Arial,Helvetica,sans-serif;--ease:cubic-bezier(.2,.75,.15,1);
+--glass:linear-gradient(180deg,rgba(255,255,255,.08),rgba(255,255,255,.03));--gline:rgba(255,255,255,.12);color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{min-height:100vh;background:var(--night);color:var(--paper);font-family:var(--sans);-webkit-font-smoothing:antialiased}
+body{background:radial-gradient(120% 60% at 50% -10%,rgba(0,158,227,.28),transparent 60%),radial-gradient(80% 50% at 100% 100%,rgba(0,50,91,.55),transparent 70%),var(--night);background-attachment:fixed}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+input,textarea,select{font:inherit;color:var(--paper)}
+.hidden{display:none!important}
+:focus-visible{outline:3px solid var(--sky);outline-offset:3px}
+.wrap{max-width:620px;margin:0 auto;padding:max(18px,env(safe-area-inset-top)) 18px calc(120px + env(safe-area-inset-bottom))}
+header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:12px}
+header img{height:44px}
+.kicker{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--skyl);font-weight:600}
+.progress{height:4px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden;margin:6px 0 16px}
+.progress i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--sky2),var(--sky));transition:width .5s var(--ease)}
+.step{animation:in .5s var(--ease) both}
+@keyframes in{from{opacity:0;transform:translateY(14px);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+h1{font-size:clamp(30px,8.5vw,42px);line-height:1.05;font-weight:700;letter-spacing:-.02em;background:linear-gradient(180deg,#fff,#9fd2f0);-webkit-background-clip:text;background-clip:text;color:transparent;margin-bottom:8px}
+h2{font-size:24px;line-height:1.15;font-weight:700;margin-bottom:6px}
+.lead{color:var(--mute);font-size:16px;line-height:1.45;margin-bottom:16px}
+.card{background:var(--glass);border:1px solid var(--gline);border-radius:20px;padding:18px;margin-bottom:14px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+.card h3{font-size:13px;letter-spacing:.12em;text-transform:uppercase;color:var(--skyl);margin-bottom:10px}
+label.f{display:block;margin:12px 0 6px;font-size:15px;font-weight:600}
+label.f small{display:block;font-weight:400;color:var(--mute);font-size:13px;margin-top:2px}
+.inp{width:100%;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:12px;padding:13px 14px;font-size:18px;outline:none}
+.inp:focus{border-color:var(--sky)}
+textarea.inp{min-height:96px;resize:vertical;font-size:16px;line-height:1.4}
+.unit{position:relative}.unit .inp{padding-right:44px}.unit span{position:absolute;right:14px;top:50%;transform:translateY(-50%);color:var(--mute)}
+.mark{display:inline-block;margin-left:6px;font-size:13px;font-weight:600}
+.mark.ok{color:var(--ok)}.mark.no{color:var(--warn)}
+.cases{display:grid;gap:10px}
+.case{display:block;text-align:left;padding:14px 16px;border-radius:16px;border:1px solid var(--gline);background:rgba(255,255,255,.04);transition:.2s}
+.case b{font-size:18px}.case div{color:var(--mute);font-size:14px;margin-top:3px;line-height:1.35}
+.case.sel{border-color:var(--sky);background:rgba(0,158,227,.16)}
+.fall{display:flex;gap:12px;align-items:flex-start}
+.fall .badge{flex:none;width:46px;height:46px;border-radius:14px;background:var(--sky);color:#fff;font-weight:700;font-size:22px;display:flex;align-items:center;justify-content:center}
+.fall p{color:var(--mute);font-size:14px;line-height:1.4}
+.sum{display:flex;justify-content:space-between;align-items:baseline;margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.sum b{font-size:24px}
+.hint{font-size:14px;color:var(--mute);line-height:1.45}
+.hint b{color:var(--paper)}
+details{border:1px solid var(--gline);border-radius:16px;padding:12px 16px;margin-bottom:14px;background:rgba(255,255,255,.03)}
+details summary{cursor:pointer;font-weight:600;color:var(--skyl);list-style:none}
+details summary::-webkit-details-marker{display:none}
+details[open] summary{margin-bottom:10px}
+table.t{width:100%;border-collapse:collapse;font-size:14px;margin-top:6px}
+table.t td,table.t th{padding:7px 6px;border-bottom:1px solid var(--line);text-align:left}
+table.t th{color:var(--skyl);font-weight:600;font-size:12px;text-transform:uppercase;letter-spacing:.06em}
+table.t td.r,table.t th.r{text-align:right}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}
+.seg button{padding:13px;border-radius:12px;border:1px solid var(--line);background:rgba(0,0,0,.3);font-weight:600}
+.seg button.sel{border-color:var(--sky);background:rgba(0,158,227,.2)}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 18px calc(12px + env(safe-area-inset-bottom));background:linear-gradient(180deg,transparent,rgba(4,7,12,.92) 30%);display:flex;gap:10px;justify-content:center;z-index:5}
+.bar .in{max-width:620px;width:100%;display:flex;gap:10px}
+.btn{flex:1;padding:15px 18px;border-radius:14px;font-weight:700;font-size:16px;background:linear-gradient(180deg,var(--sky),var(--sky2));box-shadow:0 8px 24px rgba(0,158,227,.35)}
+.btn.sec{flex:0 0 auto;background:rgba(255,255,255,.08);box-shadow:none;border:1px solid var(--gline)}
+.btn.chk{background:rgba(61,220,151,.14);border:1px solid rgba(61,220,151,.5);box-shadow:none;color:#bff5dc}
+.btn:disabled{opacity:.4}
+.toast{position:fixed;left:50%;bottom:96px;transform:translateX(-50%);background:#132238;border:1px solid var(--gline);padding:10px 16px;border-radius:12px;font-size:14px;z-index:20;opacity:0;transition:opacity .3s}
+.toast.on{opacity:1}
+/* Präsentation */
+#show{position:fixed;inset:0;z-index:30;background:radial-gradient(120% 70% at 50% -10%,rgba(0,158,227,.3),transparent 60%),var(--night);display:flex;flex-direction:column}
+#show .slide{flex:1;display:flex;flex-direction:column;justify-content:center;padding:6vh 7vw;animation:in .6s var(--ease) both}
+#show .k{font-size:clamp(12px,1.6vw,20px);letter-spacing:.16em;text-transform:uppercase;color:var(--skyl);font-weight:600;margin-bottom:1.5vh}
+#show h2{font-size:clamp(28px,5vw,64px);line-height:1.05;letter-spacing:-.02em;margin-bottom:3vh}
+#show .big{font-size:clamp(48px,11vw,150px);font-weight:700;letter-spacing:-.03em;line-height:1;background:linear-gradient(180deg,#fff,#8ccdf2);-webkit-background-clip:text;background-clip:text;color:transparent}
+#show .sub{font-size:clamp(16px,2.2vw,28px);color:var(--mute);margin-top:1.5vh;line-height:1.35}
+#show .rows{display:grid;gap:1.2vh;margin-top:3vh;font-size:clamp(16px,2.2vw,28px)}
+#show .rows div{display:flex;justify-content:space-between;gap:20px;border-bottom:1px solid var(--line);padding-bottom:1vh}
+#show .rows div b{font-weight:700}
+#show .quote{font-family:var(--serif);font-size:clamp(24px,4vw,52px);line-height:1.2}
+#show .nav{display:flex;justify-content:space-between;align-items:center;padding:14px 22px calc(14px + env(safe-area-inset-bottom));color:var(--mute);font-size:14px}
+#show .nav button{padding:10px 16px;border-radius:12px;background:rgba(255,255,255,.08);border:1px solid var(--gline);font-weight:600;color:var(--paper)}
+#show .logo{position:absolute;top:22px;right:26px;height:42px;opacity:.9}
+/* Beamer */
+.bwrap{max-width:1400px;margin:0 auto;padding:28px 32px 60px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:16px;margin:18px 0 26px}
+.tile{text-align:left;background:var(--glass);border:1px solid var(--gline);border-radius:20px;padding:18px}
+.tile b{font-size:22px;display:block}.tile span{color:var(--mute);font-size:14px}
+.tile .n{font-size:34px;font-weight:700;margin-top:10px}
+.cmp{width:100%;border-collapse:collapse;font-size:18px}
+.cmp th,.cmp td{padding:12px 10px;border-bottom:1px solid var(--line);text-align:right}
+.cmp th:first-child,.cmp td:first-child{text-align:left}
+.cmp th{color:var(--skyl);font-size:13px;text-transform:uppercase;letter-spacing:.08em}
+.cmp tr.sol td{color:var(--mute);font-size:15px}
+.pill{display:inline-block;padding:4px 10px;border-radius:20px;background:rgba(255,255,255,.08);font-size:13px;color:var(--mute)}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="show" class="hidden"></div>
+<div class="toast" id="toast"></div>
+<script>
+// ---------- Konfiguration ----------
+var TOPIC = "https://ntfy.sh/tecis-avd-ws-f120140163fda715600d";
+var STORE = "tecisAVDws_v1";
+var LOGO = "logo-white.png";
+// Faelle: Faktor = Wert von 1 € pro Jahr bis 67 bei 6 % p. a. (monatliche Einzahlung, Annahme)
+var CASES = {
+ A:{name:"Lena",alter:22,txt:"Azubi, ledig, keine Kinder · 50 € im Monat · Grenzsteuersatz 0 % · eröffnet 2027 mit 22",E:600,kids:0,u25:1,s:0,soli:0,jahre:45,F:219.0,FK:0,kidTxt:"",
+   exp:{gz:240,kz:0,bon:200,sa:840,tv:0,er:0,wohin:"giro",jahr:840,n:45,K:183960,eig:27000,r0:852,r3:1104}},
+ B:{name:"Sandra",alter:34,txt:"Teilzeit, 1 Kind (2 Jahre) · 25 € im Monat · Grenzsteuersatz 14 %",E:300,kids:1,u25:0,s:0.14,soli:0,jahre:33,F:100.2,FK:76.3,kidTxt:"Kinderzulage gibt es nur, solange Kindergeld fließt. Wir rechnen mit 18 Jahren. Faktor für die Kinderzulage (18 Jahre zahlen, danach wächst sie bis 67 weiter): 76,3",
+   exp:{gz:150,kz:300,bon:0,sa:750,tv:105,er:0,wohin:"giro",jahr:450,n:33,K:67980,eig:9900,r0:315,r3:408}},
+ C:{name:"Kai",alter:38,txt:"verheiratet, Zwillinge (4 Jahre), Kinderzulage bei ihm · 150 € im Monat · Grenzsteuersatz 30 %",E:1800,kids:2,u25:0,s:0.30,soli:0,jahre:29,F:75.8,FK:56.4,kidTxt:"Kinderzulage gibt es nur, solange Kindergeld fließt. Wir rechnen mit 16 Jahren. Faktor für die Kinderzulage (16 Jahre zahlen, danach wächst sie bis 67 weiter): 56,4",
+   exp:{gz:540,kz:600,bon:0,sa:2940,tv:882,er:0,wohin:"giro",jahr:2340,n:29,K:211212,eig:52200,r0:978,r3:1267}},
+ D:{name:"Tom",alter:30,txt:"ledig, keine Kinder · 150 € im Monat · Grenzsteuersatz 42 % + 5,5 % Soli · das Scalable-Beispiel",E:1800,kids:0,u25:0,s:0.42,soli:0.055,jahre:37,F:131.0,FK:0,kidTxt:"",
+   exp:{gz:540,kz:0,bon:0,sa:2340,tv:1036.85,er:496.85,wohin:"giro",jahr:2340,n:37,K:306540,eig:66600,r0:1419,r3:1839}}
+};
+var LF = [
+ {t:"Wie viel Zulage bekommt unser Kunde?",k:"Leitfaden 1 · Zulage"},
+ {t:"Was bringt die Steuer – und wohin fließt das Geld?",k:"Leitfaden 2 · Steuer"},
+ {t:"Was liegt mit 67 im Depot?",k:"Leitfaden 3 · Ansparen"},
+ {t:"Welche Monatsrente wird daraus bis 85?",k:"Leitfaden 4 · Rente"},
+ {t:"Wie erklären wir es dem Kunden?",k:"Leitfaden 5 · Kundensatz"}
+];
+// ---------- Helfer ----------
+function $(s){return document.querySelector(s)}
+function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
+function num(v){if(v==null||v==="")return null;v=String(v).replace(/\s|€|%/g,"");if(v.indexOf(",")>-1){v=v.replace(/\./g,"").replace(",",".")}else if(/^\d{1,3}(\.\d{3})+$/.test(v)){v=v.replace(/\./g,"")}var n=parseFloat(v);return isNaN(n)?null:n}
+function eur(n,d){if(n==null||isNaN(n))return "–";return n.toLocaleString("de-DE",{minimumFractionDigits:d||0,maximumFractionDigits:d||0})+" €"}
+function toast(t){var e=$("#toast");e.textContent=t;e.classList.add("on");clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove("on")},2200)}
+var S=load();
+function load(){try{return JSON.parse(localStorage.getItem(STORE))||{step:0,a:{}}}catch(e){return {step:0,a:{}}}}
+function save(){localStorage.setItem(STORE,JSON.stringify(S))}
+function C(){return CASES[S.fall]}
+function A(k){return num(S.a[k])}
+function ok(k,val){var e=C().exp[k];if(val==null)return null;if(e===0)return Math.abs(val)<1;return Math.abs(val-e)/Math.abs(e)<=0.02}
+
+// ---------- Spickzettel ----------
+function spick(){var c=C();return '<details><summary>Spickzettel: Regeln und Formeln</summary><div class="hint">'+
+ '<b>Grundzulage:</b> 50 % auf die ersten 360 € Eigenbeitrag, 25 % auf 360 € bis 1.800 € (max. 540 €).<br>'+
+ '<b>Kinderzulage:</b> 100 % auf bis zu 300 € Eigenbeitrag, je Kind mit Kindergeld.<br>'+
+ '<b>Unter 25:</b> einmalig 200 €.<br>'+
+ '<b>Sonderausgabe:</b> Eigenbeitrag (max. 1.800 €) + Zulagen.<br>'+
+ '<b>Steuervorteil:</b> Sonderausgabe × Grenzsteuersatz (+ 5,5 % Soli auf die Steuer, falls Soli).<br>'+
+ '<b>Rückerstattung:</b> Steuervorteil − Zulagen (nie unter 0).<br>'+
+ '<b>Kapital mit 67:</b> Jahresbetrag × Faktor (6 % p. a., Annahme). Unser Faktor für '+(67-c.alter)+' Jahre: <b>'+c.F.toLocaleString("de-DE",{minimumFractionDigits:1})+'</b>'+(c.kidTxt?'<br>'+esc(c.kidTxt):'')+'<br>'+
+ '<b>Rente bis 85:</b> 67 bis 85 = 216 Monate. Ohne Rendite: Kapital ÷ 216. Mit 3 % Rendite in der Rente: Kapital ÷ 166,7.</div></details>'}
+function fallCard(){var c=C();return '<div class="card fall"><div class="badge">'+S.fall+'</div><div><b>'+esc(c.name)+', '+c.alter+'</b><p>'+esc(c.txt)+'</p></div></div>'}
+function field(k,lab,sm,unit){var v=S.a[k]==null?"":S.a[k];var m=S.chk&&S.chk[k]!=null?(S.chk[k]?'<span class="mark ok">✓ passt</span>':'<span class="mark no">nochmal rechnen</span>'):'';
+ return '<label class="f" for="f_'+k+'">'+lab+m+(sm?'<small>'+sm+'</small>':'')+'</label><div class="unit"><input class="inp" id="f_'+k+'" data-k="'+k+'" inputmode="decimal" autocomplete="off" value="'+esc(v)+'"><span>'+(unit||"€")+'</span></div>'}
+function textf(k,lab,sm){return '<label class="f" for="f_'+k+'">'+lab+(sm?'<small>'+sm+'</small>':'')+'</label><textarea class="inp" id="f_'+k+'" data-k="'+k+'">'+esc(S.a[k]||"")+'</textarea>'}
+
+// ---------- Seiten ----------
+function render(){
+ if(location.hash==="#beamer"||/beamer/.test(location.search)){beamer();return}
+ var st=S.step, h='', bar='';
+ var prog=Math.round(st/6*100);
+ h+='<header><div><div class="kicker">Team-Workshop · Altersvorsorgedepot</div></div><img src="'+LOGO+'" alt="tecis"></header><div class="progress"><i style="width:'+prog+'%"></i></div>';
+ if(st===0){
+  h+='<div class="step"><h1>Die 497-€-Rechnung</h1><p class="lead">Wir rechnen für einen Kunden nach, was das Altersvorsorgedepot wirklich bringt. Fünf Leitfäden, dann präsentieren wir unser Ergebnis.</p>';
+  h+='<div class="card"><h3>Unsere Gruppe</h3><input class="inp" id="grp" placeholder="z. B. Gruppe 1 oder eure Namen" value="'+esc(S.grp||"")+'"></div>';
+  h+='<div class="card"><h3>Unser Kunde</h3><div class="cases">';
+  for(var k in CASES){var c=CASES[k];h+='<button class="case'+(S.fall===k?' sel':'')+'" data-case="'+k+'"><b>'+k+' · '+esc(c.name)+', '+c.alter+'</b><div>'+esc(c.txt)+'</div></button>'}
+  h+='</div></div></div>';
+  bar='<button class="btn" id="next"'+(S.fall&&S.grp?'':' disabled')+'>Los geht’s</button>';
+ } else if(st>=1&&st<=5){
+  var c=C(); h+='<div class="step"><div class="kicker">'+LF[st-1].k+'</div><h1 style="font-size:30px">'+LF[st-1].t+'</h1>'+fallCard()+spick()+'<div class="card">';
+  if(st===1){h+=field("gz","Grundzulage pro Jahr")+field("kz","Kinderzulage pro Jahr","0, wenn keine Kinder")+field("bon","Einmaliger Bonus unter 25","0, wenn älter");
+   h+='<div class="sum"><span>Zulagen pro Jahr (laufend)</span><b id="sumv"></b></div>'}
+  if(st===2){h+=field("sa","Sonderausgabe","Eigenbeitrag + Zulagen")+field("tv","Steuervorteil","Sonderausgabe × Steuersatz (+ Soli)")+field("er","Rückerstattung pro Jahr","Steuervorteil − Zulagen, nie unter 0");
+   var w=S.a.wohin;h+='<label class="f">Wohin fließt die Rückerstattung?'+(S.chk&&S.chk.wohin!=null?(S.chk.wohin?'<span class="mark ok">✓ passt</span>':'<span class="mark no">nochmal überlegen</span>'):'')+'</label><div class="seg"><button data-w="depot" class="'+(w==="depot"?"sel":"")+'">Ins Depot</button><button data-w="giro" class="'+(w==="giro"?"sel":"")+'">Aufs Girokonto</button></div>';
+   h+='<div class="sum"><span>Eigener Aufwand pro Jahr</span><b id="sumv"></b></div>'}
+  if(st===3){h+=field("jahr","Jahresbetrag ins Depot","Eigenbeitrag + Grundzulage"+(c.kids?" (Kinderzulage rechnen wir extra)":" + Kinderzulage"))+field("n","Jahre bis 67","","Jahre")+field("K","Kapital mit 67","Jahresbetrag × Faktor"+(c.kids?" + Kinderzulage × Kinder-Faktor":""))+field("eig","Davon selbst eingezahlt","Eigenbeitrag × Jahre");
+   h+='<div class="sum"><span>Anteil eigenes Geld</span><b id="sumv"></b></div>';
+   if(S.fall==="D")h+='<p class="hint" style="margin-top:12px"><b>Profi-Frage:</b> Scalable zeigt für Tom 469.897 €. Was rechnen die anders? (Tipp: Rendite und Rückerstattung)</p>'}
+  if(st===4){h+=field("r0","Monatsrente ohne Rendite","Kapital ÷ 216 Monate")+field("r3","Monatsrente mit 3 % in der Rente","Kapital ÷ 166,7");
+   h+='<p class="hint" style="margin-top:12px">Steuern im Alter sind nicht abgezogen. Die Auszahlung wird nachgelagert versteuert.</p>'}
+  if(st===5){h+=textf("satz","So erklären wir es dem Kunden in einem Satz","Ohne Fachwörter, Sie-Form")+textf("haken","Was steht nicht in der Werbung?","z. B. Soli, Steuer im Alter, Bonus, Annahmen")}
+  h+='</div></div>';
+  bar='<button class="btn sec" id="back">Zurück</button>'+(st<5?'<button class="btn chk" id="check">Prüfen</button>':'')+'<button class="btn" id="next">'+(st<5?'Weiter':'Fertig')+'</button>';
+ } else {
+  var c=C(); h+='<div class="step"><h1>Fertig, '+esc(S.grp)+'!</h1><p class="lead">Jetzt schicken wir unser Ergebnis an die Leinwand und präsentieren es.</p>'+fallCard();
+  h+='<div class="card"><table class="t">'+summaryRows().map(function(r){return '<tr><td>'+r[0]+'</td><td class="r"><b>'+r[1]+'</b></td></tr>'}).join("")+'</table></div>';
+  h+='<button class="btn" id="send" style="width:100%;margin-bottom:10px">'+(S.sent?'Erneut an die Leinwand senden':'An die Leinwand senden')+'</button>';
+  h+='<button class="btn sec" id="edit" style="width:100%">Antworten ändern</button></div>';
+  bar='<button class="btn" id="present">Präsentieren</button>';
+ }
+ $("#app").innerHTML='<div class="wrap">'+h+'</div><div class="bar"><div class="in">'+bar+'</div></div>';
+ bind();
+}
+function summaryRows(d){d=d||{fall:S.fall,a:S.a};var a=function(k){return num(d.a[k])};
+ return [["Zulagen pro Jahr",eur((a("gz")||0)+(a("kz")||0))+(a("bon")?" + "+eur(a("bon"))+" einmalig":"")],["Rückerstattung pro Jahr",eur(a("er"))+" aufs "+(d.a.wohin==="depot"?"Depot":"Girokonto")],["Kapital mit 67",eur(a("K"))],["Davon selbst eingezahlt",eur(a("eig"))],["Rente bis 85 ohne Rendite",eur(a("r0"))+" / Monat"],["Rente bis 85 mit 3 %",eur(a("r3"))+" / Monat"]]}
+function sums(){var e=document.getElementById("sumv");if(!e)return;var c=C();
+ if(S.step===1)e.textContent=eur((A("gz")||0)+(A("kz")||0));
+ if(S.step===2)e.textContent=eur(c.E-(A("er")||0));
+ if(S.step===3)e.textContent=A("K")&&A("eig")?Math.round(A("eig")/A("K")*100)+" %":"–";}
+function bind(){sums();
+ document.querySelectorAll("[data-case]").forEach(function(b){b.onclick=function(){S.fall=b.dataset.case;S.chk={};save();render()}});
+ var g=$("#grp");if(g)g.oninput=function(){S.grp=g.value.trim();save();var n=$("#next");if(n)n.disabled=!(S.fall&&S.grp)};
+ document.querySelectorAll("[data-k]").forEach(function(i){i.oninput=function(){S.a[i.dataset.k]=i.value;if(S.chk)delete S.chk[i.dataset.k];save();
+   sums()}});
+ document.querySelectorAll("[data-w]").forEach(function(b){b.onclick=function(){S.a.wohin=b.dataset.w;if(S.chk)delete S.chk.wohin;save();render()}});
+ var n=$("#next");if(n)n.onclick=function(){S.step++;S.chk={};save();render();scrollTo(0,0)};
+ var b=$("#back");if(b)b.onclick=function(){S.step--;S.chk={};save();render();scrollTo(0,0)};
+ var c=$("#check");if(c)c.onclick=check;
+ var s=$("#send");if(s)s.onclick=send;
+ var e=$("#edit");if(e)e.onclick=function(){S.step=1;save();render()};
+ var p=$("#present");if(p)p.onclick=function(){present({grp:S.grp,fall:S.fall,a:S.a})};
+}
+var KEYS={1:["gz","kz","bon"],2:["sa","tv","er","wohin"],3:["jahr","n","K","eig"],4:["r0","r3"]};
+function check(){S.chk={};var n=0,good=0;
+ KEYS[S.step].forEach(function(k){var v;if(k==="wohin"){if(!S.a.wohin)return;S.chk.wohin=S.a.wohin===C().exp.wohin}else{v=A(k);if(v==null)return;
+   if(S.step===4&&A("K")){var e=k==="r0"?A("K")/216:A("K")/166.7;S.chk[k]=Math.abs(v-e)/e<=0.02}else S.chk[k]=ok(k,v)}
+   n++;if(S.chk[k])good++});
+ save();render();toast(n?good+" von "+n+" passen":"Erst rechnen, dann prüfen")}
+function send(){var body=JSON.stringify({grp:S.grp,fall:S.fall,a:S.a,t:Date.now()});
+ fetch(TOPIC,{method:"POST",body:body}).then(function(r){if(!r.ok)throw 0;S.sent=1;save();toast("Gesendet ✓");render()}).catch(function(){toast("Senden ging nicht. Bitte Internet prüfen.")})}
+
+// ---------- Präsentation ----------
+var SH={i:0,d:null};
+function slides(d){var c=CASES[d.fall],a=function(k){return num(d.a[k])},sl=[];
+ sl.push('<div class="k">'+esc(d.grp)+' · Fall '+d.fall+'</div><h2>'+esc(c.name)+', '+c.alter+'</h2><div class="sub">'+esc(c.txt)+'</div>');
+ sl.push('<div class="k">'+LF[0].k+'</div><h2>'+LF[0].t+'</h2><div class="big">'+eur((a("gz")||0)+(a("kz")||0))+'</div><div class="sub">pro Jahr, direkt ins Depot</div><div class="rows"><div><span>Grundzulage</span><b>'+eur(a("gz"))+'</b></div><div><span>Kinderzulage</span><b>'+eur(a("kz"))+'</b></div><div><span>Bonus unter 25 (einmalig)</span><b>'+eur(a("bon"))+'</b></div></div>');
+ sl.push('<div class="k">'+LF[1].k+'</div><h2>'+LF[1].t+'</h2><div class="big">'+eur(a("er"))+'</div><div class="sub">Rückerstattung pro Jahr, fließt aufs '+(d.a.wohin==="depot"?"Depot":"Girokonto")+'</div><div class="rows"><div><span>Sonderausgabe</span><b>'+eur(a("sa"))+'</b></div><div><span>Steuervorteil</span><b>'+eur(a("tv"),2)+'</b></div><div><span>minus Zulagen</span><b>'+eur(-((a("gz")||0)+(a("kz")||0)))+'</b></div></div>');
+ sl.push('<div class="k">'+LF[2].k+'</div><h2>'+LF[2].t+'</h2><div class="big">'+eur(a("K"))+'</div><div class="sub">mit 67, Annahme 6 % p. a. nach Kosten</div><div class="rows"><div><span>Jahresbetrag ins Depot</span><b>'+eur(a("jahr"))+'</b></div><div><span>Jahre bis 67</span><b>'+(a("n")||"–")+'</b></div><div><span>davon selbst eingezahlt</span><b>'+eur(a("eig"))+(a("K")&&a("eig")?' ('+Math.round(a("eig")/a("K")*100)+' %)':'')+'</b></div></div>');
+ sl.push('<div class="k">'+LF[3].k+'</div><h2>'+LF[3].t+'</h2><div class="big">'+eur(a("r3"))+'</div><div class="sub">im Monat bis 85, mit 3 % Rendite in der Rente</div><div class="rows"><div><span>ohne Rendite (Kapital ÷ 216)</span><b>'+eur(a("r0"))+'</b></div><div><span>Steuer im Alter</span><b>nicht abgezogen</b></div></div>');
+ sl.push('<div class="k">'+LF[4].k+'</div><h2>'+LF[4].t+'</h2><div class="quote">„'+esc(d.a.satz||"…")+'“</div>'+(d.a.haken?'<div class="sub" style="margin-top:4vh"><b style="color:var(--paper)">Was nicht in der Werbung steht:</b> '+esc(d.a.haken)+'</div>':''));
+ return sl}
+function present(d){SH={i:0,d:d,s:slides(d)};drawShow();$("#show").classList.remove("hidden");try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}}
+function drawShow(){var s=SH.s;$("#show").innerHTML='<img class="logo" src="'+LOGO+'" alt="tecis"><div class="slide">'+s[SH.i]+'</div><div class="nav"><button id="sx">Schließen</button><span>'+(SH.i+1)+' / '+s.length+'</span><span><button id="sp">‹</button> <button id="sn">›</button></span></div>';
+ $("#sx").onclick=closeShow;$("#sp").onclick=function(){go(-1)};$("#sn").onclick=function(){go(1)}}
+function go(d){var n=SH.i+d;if(n<0||n>=SH.s.length)return;SH.i=n;drawShow()}
+function closeShow(){$("#show").classList.add("hidden");try{document.fullscreenElement&&document.exitFullscreen()}catch(e){}}
+document.addEventListener("keydown",function(e){if($("#show").classList.contains("hidden"))return;if(e.key==="ArrowRight"||e.key===" "||e.key==="PageDown")go(1);if(e.key==="ArrowLeft"||e.key==="PageUp")go(-1);if(e.key==="Escape")closeShow()});
+var tx=null;document.addEventListener("touchstart",function(e){tx=e.touches[0].clientX},{passive:true});
+document.addEventListener("touchend",function(e){if(tx==null||$("#show").classList.contains("hidden"))return;var dx=e.changedTouches[0].clientX-tx;if(Math.abs(dx)>50)go(dx<0?1:-1);tx=null},{passive:true});
+document.addEventListener("click",function(e){if(!$("#show").classList.contains("hidden")&&e.target.closest(".slide"))go(1)});
+
+// ---------- Leinwand (Beamer) ----------
+var G={},SOL=false;
+function beamer(){
+ var since=localStorage.getItem(STORE+"_since")||"12h";
+ fetch(TOPIC+"/json?poll=1&since="+since,{cache:"no-store"}).then(function(r){return r.text()}).then(function(t){t.split("\n").forEach(function(l){if(!l)return;try{var m=JSON.parse(l);if(m.event!=="message")return;var d=JSON.parse(m.message);if(!d.grp||!CASES[d.fall])return;var key=d.grp.toLowerCase();if(!G[key]||G[key].t<=d.t)G[key]=d}catch(e){}});drawBeamer()}).catch(function(){drawBeamer(true)});
+ clearTimeout(beamer._t);beamer._t=setTimeout(beamer,5000)}
+function drawBeamer(err){
+ var keys=Object.keys(G).sort(function(a,b){return (G[a].fall+G[a].grp).localeCompare(G[b].fall+G[b].grp)});
+ var h='<div class="bwrap"><header><div><div class="kicker">Team-Workshop · Altersvorsorgedepot · Leinwand</div><h1 style="margin-top:6px">Unsere Ergebnisse</h1></div><img src="'+LOGO+'" alt="tecis"></header>';
+ h+='<p class="lead">'+keys.length+' Gruppe(n) haben gesendet. Antippen zum Präsentieren. <span class="pill">aktualisiert alle 5 Sekunden'+(err?' · keine Verbindung':'')+'</span></p><div class="grid">';
+ keys.forEach(function(k){var d=G[k],c=CASES[d.fall];h+='<button class="tile" data-g="'+esc(k)+'"><b>'+esc(d.grp)+'</b><span>Fall '+d.fall+' · '+esc(c.name)+', '+c.alter+'</span><div class="n">'+eur(num(d.a.r3))+'</div><span>Rente im Monat bis 85 (3 %)</span></button>'});
+ if(!keys.length)h+='<div class="tile"><b>Noch keine Ergebnisse</b><span>Die Gruppen senden am Ende mit „An die Leinwand senden“.</span></div>';
+ h+='</div><table class="cmp"><tr><th>Gruppe</th><th>Zulagen / Jahr</th><th>Rückerstattung</th><th>Kapital mit 67</th><th>selbst eingezahlt</th><th>Rente ohne Rendite</th><th>Rente mit 3 %</th></tr>';
+ keys.forEach(function(k){var d=G[k],a=function(x){return num(d.a[x])};h+='<tr><td><b>'+esc(d.grp)+'</b> · '+esc(CASES[d.fall].name)+'</td><td>'+eur((a("gz")||0)+(a("kz")||0))+'</td><td>'+eur(a("er"))+'</td><td>'+eur(a("K"))+'</td><td>'+eur(a("eig"))+'</td><td>'+eur(a("r0"))+'</td><td>'+eur(a("r3"))+'</td></tr>';
+  if(SOL){var e=CASES[d.fall].exp;h+='<tr class="sol"><td>Lösung Fall '+d.fall+'</td><td>'+eur(e.gz+e.kz)+(e.bon?' + 200 €':'')+'</td><td>'+eur(e.er,2)+'</td><td>'+eur(e.K)+'</td><td>'+eur(e.eig)+'</td><td>'+eur(e.r0)+'</td><td>'+eur(e.r3)+'</td></tr>'}});
+ h+='</table><p style="margin-top:20px"><button class="btn sec" id="sol">'+(SOL?'Lösungen ausblenden':'Lösungen einblenden')+'</button> <button class="btn sec" id="clr">Neue Runde (alte Ergebnisse ausblenden)</button></p>';
+ h+='<p class="hint" style="margin-top:14px">Annahmen: 6 % p. a. nach Kosten in der Ansparphase, 3 % in der Rente, Auszahlplan 67 bis 85, Steuern im Alter nicht abgezogen. Beispielrechnung, keine Prognose. Regeln: Altersvorsorgereformgesetz ab 01.01.2027.</p></div>';
+ $("#app").innerHTML=h;
+ document.querySelectorAll("[data-g]").forEach(function(b){b.onclick=function(){present(G[b.dataset.g])}});
+ $("#sol").onclick=function(){SOL=!SOL;drawBeamer()};
+ $("#clr").onclick=function(){if(confirm("Alte Ergebnisse auf dieser Leinwand ausblenden?")){localStorage.setItem(STORE+"_since",String(Math.floor(Date.now()/1000)));G={};drawBeamer()}};
+}
+render();
+</script>
+</body>
+</html>
