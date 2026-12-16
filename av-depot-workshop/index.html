@@ -130,15 +130,6 @@ var Q = [
  {k:"Frage 3 · Verrentung",t:"Wie rechnen wir die Rente bis 85 selbst aus?"},
  {k:"Frage 4 · Bewertung",t:"Was sagen wir unserem Kunden ehrlich dazu?"}
 ];
-var BASE = "Ein 30-jähriger Kunde zahlt ab 2027 150 € im Monat in das neue staatlich geförderte Altersvorsorgedepot in Deutschland (Altersvorsorgereformgesetz). Grundzulage: 50 % auf die ersten 360 € Eigenbeitrag pro Jahr, 25 % auf den Eigenbeitrag von 360 € bis 1.800 €. Beiträge und Zulagen sind als Sonderausgaben absetzbar, mit Günstigerprüfung. Grenzsteuersatz 42 % plus 5,5 % Solidaritätszuschlag. Rentenbeginn mit 67, Auszahlplan bis 85. Scalable Capital zeigt ihm: 469.897 € Kapital mit 67, davon 14 % Eigenbeitrag, und 3.753 € Monatsrente brutto (etwa 2.806 € netto).";
-var PROMPTS = [
- BASE+"\n\nRechne Schritt für Schritt: 1) Zulage pro Jahr, 2) Steuer-Rückerstattung pro Jahr nach Günstigerprüfung, 3) wie viel Euro pro Monat insgesamt ins Depot fließen, wenn der Kunde die Rückerstattung jedes Jahr wieder einzahlt, 4) wie Scalable auf 14 % Eigenbeitrag kommt.",
- BASE+"\n\nWelche jährliche Rendite muss Scalable unterstellen, damit nach 37 Jahren 469.897 € herauskommen? Rechne mit monatlichen Einzahlungen und Zinseszins und zeige den Rechenweg. Wie viel wäre es bei 6 %, und wie viel bei 7 %, wenn der Kunde die Steuer-Rückerstattung nicht wieder einzahlt?",
- BASE+"\n\nWie rechnet man die monatliche Rente bei einem Auszahlplan von 67 bis 85 aus? Rechne a) ohne Rendite in der Auszahlphase, b) mit 3 % Rendite pro Jahr, c) welche Rendite muss Scalable in der Auszahlphase unterstellen, damit 3.753 € herauskommen? Zeige die Formel.",
- BASE+"\n\nWelche Annahmen in dieser Rechnung sind optimistisch, und was sollte ein ehrlicher Finanzberater dem Kunden dazu sagen? Denke an Rendite, Steuer-Rückerstattung, Steuern im Alter und Inflation. Antworte in 5 kurzen Stichpunkten."
-];
-var KI = [["ki1","Gesamt pro Monat ins Depot laut KI","€","gesamt"],["ki2","Rendite, die Scalable unterstellt, laut KI","%","rendite"],["ki3","Monatsrente ohne Rendite laut KI","€","r0"],["ki4",null]];
-
 // ---------- Helfer ----------
 function $(s){return document.querySelector(s)}
 function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]})}
@@ -170,34 +161,26 @@ function mark(k){return S.chk&&S.chk[k]!=null?(S.chk[k]?'<span class="mark ok">�
 function field(k,lab,sm,unit){var v=S.a[k]==null?"":S.a[k];return '<label class="f" for="f_'+k+'">'+lab+mark(k)+(sm?'<small>'+sm+'</small>':'')+'</label><div class="unit"><input class="inp" id="f_'+k+'" data-k="'+k+'" inputmode="decimal" autocomplete="off" value="'+esc(v)+'"><span>'+(unit||"€")+'</span></div>'}
 function textf(k,lab,sm){return '<label class="f" for="f_'+k+'">'+lab+(sm?'<small>'+sm+'</small>':'')+'</label><textarea class="inp" id="f_'+k+'" data-k="'+k+'">'+esc(S.a[k]||"")+'</textarea>'}
 
-// ---------- Seiten: 0 Start · 1-4 Fragen ohne KI · 5-8 mit KI · 9 Fertig ----------
+// ---------- Seiten: 0 Start · 1-4 Fragen · 9 Fertig ----------
 function render(){
  if(location.hash==="#beamer"||/beamer/.test(location.search)){beamer();return}
  var st=S.step,h='',bar='';
- h+='<header><div><div class="kicker">Team-Workshop · Altersvorsorgedepot</div></div><img src="'+LOGO+'" alt="tecis"></header><div class="progress"><i style="width:'+Math.round(st/9*100)+'%"></i></div>';
+ h+='<header><div><div class="kicker">Team-Workshop · Altersvorsorgedepot</div></div><img src="'+LOGO+'" alt="tecis"></header><div class="progress"><i style="width:'+Math.round((st===9?5:st)/5*100)+'%"></i></div>';
  if(st===0){
-  h+='<div class="step"><h1>Was zeigt Scalable eigentlich?</h1><p class="lead">Wir rechnen in der Gruppe nach, wie Scalable auf diese Zahlen kommt und wie wir die Rente selbst ausrechnen. 30 Minuten ohne KI, danach 30 Minuten mit KI.</p>'+scCard();
+  h+='<div class="step"><h1>Was zeigt Scalable eigentlich?</h1><p class="lead">Wir rechnen in der Gruppe nach, wie Scalable auf diese Zahlen kommt und wie wir die Rente selbst ausrechnen. 60 Minuten in der Gruppe, dann präsentieren wir.</p>'+scCard();
   h+='<div class="card"><h3>Unsere Gruppe</h3><input class="inp" id="grp" placeholder="z. B. Gruppe 1 oder eure Namen" value="'+esc(S.grp||"")+'"></div></div>';
-  bar='<button class="btn" id="next"'+(S.grp?'':' disabled')+'>Los geht’s: Teil 1 ohne KI</button>';
+  bar='<button class="btn" id="next"'+(S.grp?'':' disabled')+'>Los geht’s</button>';
  } else if(st>=1&&st<=4){
-  var q=Q[st-1];h+='<div class="step"><span class="phase p1">Teil 1 · ohne KI · Taschenrechner</span><div class="kicker">'+q.k+'</div><h1 style="font-size:30px">'+q.t+'</h1>'+spick()+'<div class="card">';
+  var q=Q[st-1];h+='<div class="step"><span class="phase p1">Frage '+st+' von 4 · Taschenrechner</span><div class="kicker">'+q.k+'</div><h1 style="font-size:30px">'+q.t+'</h1>'+spick()+'<div class="card">';
   if(st===1){h+=field("zul","Zulage pro Jahr")+field("er","Steuer-Rückerstattung pro Jahr","Günstigerprüfung, 42 % + Soli")+field("gesamt","Gesamt pro Monat ins Depot","150 € + Zulage + Rückerstattung, je ÷ 12")+field("eig","Eigenbeitrag in 37 Jahren")+field("anteil","Eigenanteil am Kapital von 469.897 €","Stimmen die 14 %?","%")}
   if(st===2){h+=field("rendite","Welche Rendite p. a. unterstellt Scalable?","Gesamtbetrag pro Monat × Faktor: Welche Spalte ergibt ca. 469.897 €?","%")+field("ohneEr","Kapital bei dieser Rendite, wenn der Kunde die Rückerstattung NICHT einzahlt","(150 € + 45 € Zulage) × Faktor")+field("k6","Kapital bei 6 % mit Rückerstattung","Gesamtbetrag pro Monat × Faktor 6 %")}
   if(st===3){h+=field("monate","Wie viele Monate wird ausgezahlt?","67 bis 85","Monate")+field("r0","Monatsrente ohne Rendite","469.897 € ÷ Monate")+field("rS","Welche Rendite steckt in den 3.753 €?","469.897 € ÷ Rentenfaktor: Welche Spalte ergibt ca. 3.753 €?","%")+field("r3","Monatsrente mit 3 % Rendite in der Rente","469.897 € ÷ Rentenfaktor 3 %")}
   if(st===4){h+=field("abzug","Wie viel Prozent zieht Scalable von brutto zu netto ab?","1 − 2.806 ÷ 3.753","%")+textf("haken","Welche Annahmen sind optimistisch?","Rendite, Rückerstattung, Steuer, Inflation …")+textf("satz","Unser Satz für den Kunden","Ehrlich, ohne Fachwörter, Sie-Form")}
   h+='</div></div>';
-  bar='<button class="btn sec" id="back">Zurück</button>'+(st<4?'<button class="btn chk" id="check">Prüfen</button>':'<button class="btn chk" id="check">Prüfen</button>')+'<button class="btn" id="next">'+(st<4?'Weiter':'Teil 2: mit KI')+'</button>';
- } else if(st>=5&&st<=8){
-  var i=st-5,q=Q[i],kk=KI[i];
-  h+='<div class="step"><span class="phase p2">Teil 2 · mit KI · ChatGPT, Claude oder Copilot</span><div class="kicker">'+q.k+'</div><h1 style="font-size:30px">'+q.t+'</h1>';
-  h+='<div class="card"><h3>1. Frage an die KI kopieren</h3><div class="prompt" id="pr">'+esc(PROMPTS[i])+'</div><button class="copy" id="copy">Frage kopieren</button><p class="hint" style="margin-top:8px">In die KI-App einfügen und die Antwort lesen. Keine Kundendaten eingeben.</p></div>';
-  h+='<div class="card"><h3>2. Was sagt die KI?</h3>';
-  if(kk[1])h+=field(kk[0],kk[1],'Unser Ergebnis aus Teil 1: '+(kk[2]==="%"?pct(A(kk[3])):eur(A(kk[3]),kk[3]==="gesamt"?2:0)),kk[2]);
-  h+=textf(kk[0]+"t",kk[1]?"Was hat die KI anders gemacht oder falsch?":"Welche Punkte nennt die KI, die wir nicht hatten?","Stimmt die KI mit uns überein? Wo weicht sie ab?")+'</div></div>';
-  bar='<button class="btn sec" id="back">Zurück</button><button class="btn" id="next">'+(st<8?'Weiter':'Fertig')+'</button>';
+  bar='<button class="btn sec" id="back">Zurück</button>'+(st<4?'<button class="btn chk" id="check">Prüfen</button>':'<button class="btn chk" id="check">Prüfen</button>')+'<button class="btn" id="next">'+(st<4?'Weiter':'Fertig')+'</button>';
  } else {
   h+='<div class="step"><h1>Fertig, '+esc(S.grp)+'!</h1><p class="lead">Jetzt schicken wir unser Ergebnis an die Leinwand und präsentieren es.</p>';
-  h+='<div class="card"><table class="t"><tr><th></th><th class="r">ohne KI</th><th class="r">mit KI</th></tr>'+cmpRows(S.a).map(function(r){return '<tr><td>'+r[0]+'</td><td class="r"><b>'+r[1]+'</b></td><td class="r">'+r[2]+'</td></tr>'}).join("")+'</table></div>';
+  h+='<div class="card"><table class="t"><tr><th></th><th class="r">Unser Ergebnis</th></tr>'+cmpRows(S.a).map(function(r){return '<tr><td>'+r[0]+'</td><td class="r"><b>'+r[1]+'</b></td></tr>'}).join("")+'</table></div>';
   h+='<button class="btn" id="send" style="width:100%;margin-bottom:10px">'+(S.sent?'Erneut an die Leinwand senden':'An die Leinwand senden')+'</button><button class="btn sec" id="edit" style="width:100%">Antworten ändern</button></div>';
   bar='<button class="btn" id="present">Präsentieren</button>';
  }
@@ -214,11 +197,10 @@ var KEYS={1:["zul","er","gesamt","eig","anteil"],2:["rendite","ohneEr","k6"],3:[
 function bind(){
  var g=$("#grp");if(g)g.oninput=function(){S.grp=g.value.trim();save();var n=$("#next");if(n)n.disabled=!S.grp};
  document.querySelectorAll("[data-k]").forEach(function(i){i.oninput=function(){S.a[i.dataset.k]=i.value;if(S.chk)delete S.chk[i.dataset.k];save()}});
- var n=$("#next");if(n)n.onclick=function(){S.step++;S.chk={};save();render();scrollTo(0,0)};
+ var n=$("#next");if(n)n.onclick=function(){S.step=S.step===4?9:S.step+1;S.chk={};save();render();scrollTo(0,0)};
  var b=$("#back");if(b)b.onclick=function(){S.step--;S.chk={};save();render();scrollTo(0,0)};
  var c=$("#check");if(c)c.onclick=check;
- var cp=$("#copy");if(cp)cp.onclick=function(){var t=PROMPTS[S.step-5];(navigator.clipboard?navigator.clipboard.writeText(t):Promise.reject()).then(function(){toast("Kopiert. Jetzt in die KI einfügen.")}).catch(function(){var r=document.createRange();r.selectNodeContents($("#pr"));var s=getSelection();s.removeAllRanges();s.addRange(r);toast("Text markiert: jetzt kopieren")})};
- var s=$("#send");if(s)s.onclick=send;
+  var s=$("#send");if(s)s.onclick=send;
  var e=$("#edit");if(e)e.onclick=function(){S.step=1;save();render()};
  var p=$("#present");if(p)p.onclick=function(){present({grp:S.grp,a:S.a})};
 }
@@ -233,7 +215,6 @@ function slides(d){var a=function(k){return num(d.a[k])},sl=[];
  sl.push('<div class="k">'+Q[1].k+'</div><h2>'+Q[1].t+'</h2><div class="big">'+pct(a("rendite"))+'</div><div class="sub">Rendite pro Jahr, 37 Jahre lang, Rückerstattung immer wieder eingezahlt</div><div class="rows"><div><span>Ohne Wiedereinzahlung der Rückerstattung</span><b>'+eur(a("ohneEr"))+'</b></div><div><span>Mit 6 % statt 7 %</span><b>'+eur(a("k6"))+'</b></div></div>');
  sl.push('<div class="k">'+Q[2].k+'</div><h2>'+Q[2].t+'</h2><div class="big">'+eur(a("r0"))+'</div><div class="sub">Kapital ÷ '+(a("monate")||216)+' Monate, ohne Rendite in der Rente</div><div class="rows"><div><span>Mit 3 % Rendite in der Rente</span><b>'+eur(a("r3"))+'</b></div><div><span>Scalable: 3.753 € unterstellt in der Rente</span><b>'+pct(a("rS"))+'</b></div></div>');
  sl.push('<div class="k">'+Q[3].k+'</div><h2>'+Q[3].t+'</h2><div class="quote">„'+esc(d.a.satz||"…")+'“</div><div class="sub" style="margin-top:4vh"><b style="color:var(--paper)">Optimistisch:</b> '+esc(d.a.haken||"–")+'<br><b style="color:var(--paper)">Brutto → netto:</b> '+pct(a("abzug"))+' Abzug</div>');
- sl.push('<div class="k">Teil 2 · mit KI</div><h2>Was sagt die KI?</h2><div class="rows">'+cmpRows(d.a).slice(0,3).map(function(r){return '<div><span>'+r[0]+'</span><b>wir '+r[1]+' · KI '+r[2]+'</b></div>'}).join("")+'</div><div class="sub" style="margin-top:3vh">'+[d.a.ki1t,d.a.ki2t,d.a.ki3t,d.a.ki4t].filter(Boolean).map(esc).join(" · ")+'</div>');
  return sl}
 function present(d){SH={i:0,s:slides(d)};drawShow();$("#show").classList.remove("hidden");try{document.documentElement.requestFullscreen&&document.documentElement.requestFullscreen()}catch(e){}}
 function drawShow(){var s=SH.s;$("#show").innerHTML='<img class="logo" src="'+LOGO+'" alt="tecis"><div class="slide">'+s[SH.i]+'</div><div class="nav"><button id="sx">Schließen</button><span>'+(SH.i+1)+' / '+s.length+'</span><span><button id="sp">‹</button> <button id="sn">›</button></span></div>';
@@ -254,20 +235,20 @@ function tmText(){if(!TM.end)return "30:00";var s=Math.max(0,Math.round((TM.end-
 setInterval(function(){var e=document.getElementById("tm");if(e)e.textContent=tmText()},1000);
 function drawBeamer(err){var keys=Object.keys(G).sort();
  var h='<div class="bwrap"><header><div><div class="kicker">Team-Workshop · Altersvorsorgedepot · Leinwand</div><h1 style="margin-top:6px">Was zeigt Scalable eigentlich?</h1></div><img src="'+LOGO+'" alt="tecis"></header>';
- h+='<div class="card" style="display:flex;gap:28px;align-items:center;flex-wrap:wrap"><div><div class="kicker">'+(TM.label||"Timer")+'</div><div class="timer" id="tm">'+tmText()+'</div></div><button class="btn sec" id="t1">Teil 1 starten · ohne KI</button><button class="btn sec" id="t2">Teil 2 starten · mit KI</button></div>';
+ h+='<div class="card" style="display:flex;gap:28px;align-items:center;flex-wrap:wrap"><div><div class="kicker">'+(TM.label||"Timer")+'</div><div class="timer" id="tm">'+tmText()+'</div></div><button class="btn sec" id="t1">60 Minuten starten</button><button class="btn sec" id="t2">10 Minuten Endspurt</button></div>';
  h+='<p class="lead">'+keys.length+' Gruppe(n) haben gesendet. Antippen zum Präsentieren. <span class="pill">aktualisiert alle 5 Sekunden'+(err?' · keine Verbindung':'')+'</span></p><div class="grid">';
  keys.forEach(function(k){var d=G[k];h+='<button class="tile" data-g="'+esc(k)+'"><b>'+esc(d.grp)+'</b><span>Scalable unterstellt</span><div class="n">'+pct(num(d.a.rendite))+'</div><span>Rente ohne Rendite: '+eur(num(d.a.r0))+'</span></button>'});
  if(!keys.length)h+='<div class="tile"><b>Noch keine Ergebnisse</b><span>Die Gruppen senden am Ende mit „An die Leinwand senden“.</span></div>';
- h+='</div><table class="cmp"><tr><th>Gruppe</th><th>Gesamt / Monat</th><th>Rendite Ansparen</th><th>ohne Rückerstattung</th><th>Rente ohne Rendite</th><th>Rendite Rente</th><th>Rente 3 %</th><th>KI: Rendite</th></tr>';
- keys.forEach(function(k){var a=function(x){return num(G[k].a[x])};h+='<tr><td><b>'+esc(G[k].grp)+'</b></td><td>'+eur(a("gesamt"),2)+'</td><td>'+pct(a("rendite"))+'</td><td>'+eur(a("ohneEr"))+'</td><td>'+eur(a("r0"))+'</td><td>'+pct(a("rS"))+'</td><td>'+eur(a("r3"))+'</td><td>'+pct(a("ki2"))+'</td></tr>'});
- if(SOL)h+='<tr class="sol"><td>Lösung</td><td>'+eur(EXP.gesamt,2)+'</td><td>≈ 7 %</td><td>'+eur(EXP.ohneEr)+'</td><td>'+eur(EXP.r0)+'</td><td>≈ 7 %</td><td>'+eur(EXP.r3)+'</td><td>–</td></tr>';
+ h+='</div><table class="cmp"><tr><th>Gruppe</th><th>Gesamt / Monat</th><th>Rendite Ansparen</th><th>ohne Rückerstattung</th><th>Rente ohne Rendite</th><th>Rendite Rente</th><th>Rente 3 %</th></tr>';
+ keys.forEach(function(k){var a=function(x){return num(G[k].a[x])};h+='<tr><td><b>'+esc(G[k].grp)+'</b></td><td>'+eur(a("gesamt"),2)+'</td><td>'+pct(a("rendite"))+'</td><td>'+eur(a("ohneEr"))+'</td><td>'+eur(a("r0"))+'</td><td>'+pct(a("rS"))+'</td><td>'+eur(a("r3"))+'</td></tr>'});
+ if(SOL)h+='<tr class="sol"><td>Lösung</td><td>'+eur(EXP.gesamt,2)+'</td><td>≈ 7 %</td><td>'+eur(EXP.ohneEr)+'</td><td>'+eur(EXP.r0)+'</td><td>≈ 7 %</td><td>'+eur(EXP.r3)+'</td></tr>';
  h+='</table><p style="margin-top:20px"><button class="btn sec" id="sol">'+(SOL?'Lösung ausblenden':'Lösung einblenden')+'</button> <button class="btn sec" id="clr">Neue Runde (alte Ergebnisse ausblenden)</button></p>';
  if(SOL)h+='<p class="hint" style="margin-top:14px">Lösung: 150 € + 45 € Zulage + 41,40 € Rückerstattung = 236,40 € im Monat · × Faktor 1.985 (7 %, 37 Jahre) = 469.260 € · Rente: 469.897 € ÷ 216 = 2.175 €, mit 7 % in der Rente 3.773 €, mit 3 % 2.809 € · Brutto→netto: 25 % Abzug. Beispielrechnungen, keine Prognose.</p></div>';
  $("#app").innerHTML=h;
  document.querySelectorAll("[data-g]").forEach(function(b){b.onclick=function(){present(G[b.dataset.g])}});
  $("#sol").onclick=function(){SOL=!SOL;drawBeamer()};
- $("#t1").onclick=function(){TM={end:Date.now()+30*60000,label:"Teil 1 · ohne KI"};drawBeamer()};
- $("#t2").onclick=function(){TM={end:Date.now()+30*60000,label:"Teil 2 · mit KI"};drawBeamer()};
+ $("#t1").onclick=function(){TM={end:Date.now()+60*60000,label:"Gruppenarbeit"};drawBeamer()};
+ $("#t2").onclick=function(){TM={end:Date.now()+10*60000,label:"Endspurt"};drawBeamer()};
  $("#clr").onclick=function(){if(confirm("Alte Ergebnisse auf dieser Leinwand ausblenden?")){localStorage.setItem(STORE+"_since",String(Math.floor(Date.now()/1000)));G={};drawBeamer()}};
 }
 render();
