@@ -120,10 +120,10 @@ var LOGO = "logo-white.png";
 // Scalable-Rentenrechner, Screenshot 16.12.2026: 30 Jahre, 150 € im Monat
 var SC = {K:469897,anteil:14,brutto:3753,netto:2806,normK:317600,normR:2522,spK:87704,spR:458};
 // Lösungen (Rechnung: monatliche Einzahlung, Zinseszins; Faktoren unten)
-var EXP = {zul:540,er:496.85,gesamt:195,eig:66600,anteil:14.2, rendite:7.5,ohneEr:319696,k6:567127, monate:216,r0:2175,rS:6.7,r3:2818, abzug:25};
+var EXP = {zul:540,er:325.80,gesamt:2665.80,eig:66600,anteil:14.2, rendite:7.5,ohneEr:415221,k6:333083, monate:216,r0:2175,rS:7.5,r3:2764, abzug:25};
 var TOL = {anteil:1,rendite:0.3,rS:0.35,abzug:1.5};
-var FA = [[5,"1.285,8"],[6,"1.639,5"],[6.5,"1.857,4"],[7,"2.108,8"],[7.5,"2.399,0"]]; // Wert von 1 € pro Monat nach 444 Monaten, Monatszins = Jahreszins/12, Einzahlung Monatsanfang
-var FR = [[0,"216,0"],[3,"166,7"],[5,"142,2"],[6,"131,9"],[6.5,"127,1"],[7,"122,6"],[7.5,"118,3"]]; // Rentenfaktor 216 Monate, Jahreszins/12: Rate = Kapital ÷ Faktor
+var FA = [[5,"101,63","95,84"],[6,"127,27","119,12"],[7,"160,34","148,91"],[7.5,"180,33","166,82"]]; // Wert von 1 € pro Jahr nach 37 bzw. 36 Jahren (Einzahlung Jahresende), wie Scalable
+var FR = [[0,"216,0"],[3,"170,0"],[5,"147,3"],[6,"137,7"],[7,"129,2"],[7.5,"125,2"]]; // Rentenfaktor wie Scalable: 18 Jahre, Jahresrente zu Jahresbeginn; Monatsrente = Kapital ÷ Faktor
 var Q = [
  {k:"Frage 1 · Einzahlung",t:"Was steckt in den 150 € im Monat?"},
  {k:"Frage 2 · Ansparen",t:"Wie kommt Scalable auf 469.897 €?"},
@@ -151,9 +151,9 @@ function scCard(){return '<div class="card"><h3>Das zeigt Scalable einem 30-Jäh
  '<p class="hint" style="margin-top:10px">Quelle: Scalable-Rentenrechner, Screenshot vom 16.12.2026</p></div>'}
 function spick(){return '<details><summary>Spickzettel: Regeln und Faktoren</summary><div class="hint">'+
  '<b>Grundzulage:</b> 50 % auf die ersten 360 € Eigenbeitrag im Jahr, 25 % auf 360 € bis 1.800 € (max. 540 €).<br>'+
- '<b>Sonderausgabe:</b> Eigenbeitrag + Zulage. <b>Steuervorteil:</b> Sonderausgabe × 42 %, darauf 5,5 % Soli. <b>Rückerstattung:</b> Steuervorteil − Zulage. Sie kommt aufs Girokonto.<br><br>'+
- '<b>Ansparfaktor</b> (Wert von 1 € pro Monat nach 37 Jahren, also 444 Monaten): Kapital = Monatsbetrag × Faktor'+
- '<table class="t"><tr><th>Rendite p. a.</th>'+FA.map(function(f){return '<th class="r">'+String(f[0]).replace('.',',')+' %</th>'}).join("")+'</tr><tr><td>Faktor</td>'+FA.map(function(f){return '<td class="r">'+f[1]+'</td>'}).join("")+'</tr></table><br>'+
+ '<b>Sonderausgabe:</b> Eigenbeitrag + Zulage. <b>Steuervorteil:</b> Sonderausgabe × Grenzsteuersatz − Zulage. Im Beispiel (Einkommen 37.000–57.000 €) rechnet Scalable mit 37 %, ohne Soli. Er kommt aufs Girokonto, Scalable legt ihn im Folgejahr wieder an.<br><br><b>So rechnet Scalable:</b> jährlich, 1.800 € zum Jahresende, Zulage und Steuervorteil im Folgejahr, 7,5 % nach Kosten.<br><br>'+
+ '<b>Ansparfaktor</b> (Wert von 1 € pro Jahr nach 37 bzw. 36 Jahren): Kapital = 1.800 € × Faktor 37 J. + Förderung × Faktor 36 J. + letzte Förderung'+
+ '<table class="t"><tr><th>Rendite p. a.</th>'+FA.map(function(f){return '<th class="r">'+String(f[0]).replace('.',',')+' %</th>'}).join("")+'</tr><tr><td>37 Jahre</td>'+FA.map(function(f){return '<td class="r">'+f[1]+'</td>'}).join("")+'</tr><tr><td>36 Jahre</td>'+FA.map(function(f){return '<td class="r">'+f[2]+'</td>'}).join("")+'</tr></table><br>'+
  '<b>Rentenfaktor</b> (Auszahlplan 67 bis 85 = 216 Monate): Monatsrente = Kapital ÷ Faktor'+
  '<table class="t"><tr><th>Rendite p. a.</th>'+FR.map(function(f){return '<th class="r">'+String(f[0]).replace('.',',')+' %</th>'}).join("")+'</tr><tr><td>Faktor</td>'+FR.map(function(f){return '<td class="r">'+f[1]+'</td>'}).join("")+'</tr></table>'+
  '<br>Ohne Rendite ist der Rentenfaktor einfach die Zahl der Monate.</div></details>'}
@@ -172,8 +172,8 @@ function render(){
   bar='<button class="btn" id="next"'+(S.grp?'':' disabled')+'>Los geht’s</button>';
  } else if(st>=1&&st<=4){
   var q=Q[st-1];h+='<div class="step"><span class="phase p1">Frage '+st+' von 4 · Taschenrechner</span><div class="kicker">'+q.k+'</div><h1 style="font-size:30px">'+q.t+'</h1>'+spick()+'<div class="card">';
-  if(st===1){h+=field("zul","Zulage pro Jahr")+field("er","Steuer-Rückerstattung pro Jahr","Günstigerprüfung, 42 % + Soli")+field("gesamt","Was fließt pro Monat ins Depot?","Die Rückerstattung kommt aufs Girokonto")+field("eig","Eigenbeitrag in 37 Jahren")+field("anteil","Eigenanteil am Kapital von 469.897 €","Stimmen die 14 %?","%")}
-  if(st===2){h+=field("rendite","Welche Rendite p. a. unterstellt Scalable?","Betrag pro Monat ins Depot × Faktor: Welche Spalte ergibt ca. 469.897 €?","%")+field("ohneEr","Kapital bei 6 % statt Scalable-Rendite","195 € × Faktor 6 %")+field("k6","Kapital bei Scalable-Rendite, wenn der Kunde die Rückerstattung jedes Jahr zusätzlich anlegt","(150 € + 45 € + 497 € ÷ 12) × Faktor")}
+  if(st===1){h+=field("zul","Zulage pro Jahr")+field("er","Steuervorteil pro Jahr","Günstigerprüfung, 37 % Grenzsteuersatz")+field("gesamt","Pro Jahr ins Depot, so wie Scalable rechnet","1.800 € + Zulage + Steuervorteil")+field("eig","Eigenbeitrag in 37 Jahren")+field("anteil","Eigenanteil am Kapital von 469.897 €","Stimmen die 14 %?","%")}
+  if(st===2){h+=field("rendite","Welche Rendite p. a. unterstellt Scalable?","1.800 € × Faktor 37 J. + 865,80 € × Faktor 36 J. + 865,80 €: Welche Spalte ergibt 469.897 €?","%")+field("ohneEr","Kapital, wenn der Kunde den Steuervorteil NICHT einzahlt","1.800 € × Faktor 37 J. + 540 € × Faktor 36 J. + 540 €")+field("k6","Kapital bei 6 % mit Steuervorteil","wie oben, Faktoren 6 %")}
   if(st===3){h+=field("monate","Wie viele Monate wird ausgezahlt?","67 bis 85","Monate")+field("r0","Monatsrente ohne Rendite","469.897 € ÷ Monate")+field("rS","Welche Rendite steckt in den 3.753 €?","469.897 € ÷ Rentenfaktor: Welche Spalte ergibt ca. 3.753 €?","%")+field("r3","Monatsrente mit 3 % Rendite in der Rente","469.897 € ÷ Rentenfaktor 3 %")}
   if(st===4){h+=field("abzug","Wie viel Prozent zieht Scalable von brutto zu netto ab?","1 − 2.806 ÷ 3.753","%")+textf("haken","Welche Annahmen sind optimistisch?","Rendite, Rückerstattung, Steuer, Inflation …")+textf("satz","Unser Satz für den Kunden","Ehrlich, ohne Fachwörter, Sie-Form")}
   h+='</div></div>';
@@ -211,8 +211,8 @@ function send(){fetch(TOPIC,{method:"POST",body:JSON.stringify({grp:S.grp,a:S.a,
 var SH={i:0,s:[]};
 function slides(d){var a=function(k){return num(d.a[k])},sl=[];
  sl.push('<div class="k">'+esc(d.grp)+'</div><h2>Was zeigt Scalable eigentlich?</h2><div class="sub">30-Jähriger, 150 € im Monat · Scalable: 469.897 € mit 67 · 3.753 € Rente brutto bis 85</div>');
- sl.push('<div class="k">'+Q[0].k+'</div><h2>'+Q[0].t+'</h2><div class="big">'+eur(a("gesamt"),2)+'</div><div class="sub">fließen im Monat ins Depot: Eigenbeitrag plus Zulage</div><div class="rows"><div><span>Eigenbeitrag</span><b>150 €</b></div><div><span>Zulage pro Jahr</span><b>'+eur(a("zul"))+'</b></div><div><span>Rückerstattung pro Jahr (kommt aufs Girokonto)</span><b>'+eur(a("er"),2)+'</b></div><div><span>Eigenanteil am Kapital</span><b>'+pct(a("anteil"))+'</b></div></div>');
- sl.push('<div class="k">'+Q[1].k+'</div><h2>'+Q[1].t+'</h2><div class="big">'+pct(a("rendite"))+'</div><div class="sub">Rendite pro Jahr beim Ansparen, 37 Jahre lang</div><div class="rows"><div><span>Mit 6 % statt Scalable-Rendite</span><b>'+eur(a("ohneEr"))+'</b></div><div><span>Rückerstattung zusätzlich angelegt</span><b>'+eur(a("k6"))+'</b></div></div>');
+ sl.push('<div class="k">'+Q[0].k+'</div><h2>'+Q[0].t+'</h2><div class="big">'+eur(a("gesamt"),2)+'</div><div class="sub">rechnet Scalable pro Jahr ins Depot: Eigenbeitrag, Zulage und wieder angelegter Steuervorteil</div><div class="rows"><div><span>Eigenbeitrag</span><b>150 €</b></div><div><span>Zulage pro Jahr</span><b>'+eur(a("zul"))+'</b></div><div><span>Steuervorteil pro Jahr (kommt aufs Girokonto)</span><b>'+eur(a("er"),2)+'</b></div><div><span>Eigenanteil am Kapital</span><b>'+pct(a("anteil"))+'</b></div></div>');
+ sl.push('<div class="k">'+Q[1].k+'</div><h2>'+Q[1].t+'</h2><div class="big">'+pct(a("rendite"))+'</div><div class="sub">Rendite pro Jahr nach Kosten, 37 Jahre lang, Steuervorteil immer wieder angelegt</div><div class="rows"><div><span>Ohne Wiederanlage des Steuervorteils</span><b>'+eur(a("ohneEr"))+'</b></div><div><span>Mit 6 % statt 7,5 %</span><b>'+eur(a("k6"))+'</b></div></div>');
  sl.push('<div class="k">'+Q[2].k+'</div><h2>'+Q[2].t+'</h2><div class="big">'+eur(a("r0"))+'</div><div class="sub">Kapital ÷ '+(a("monate")||216)+' Monate, ohne Rendite in der Rente</div><div class="rows"><div><span>Mit 3 % Rendite in der Rente</span><b>'+eur(a("r3"))+'</b></div><div><span>Scalable: 3.753 € unterstellt in der Rente</span><b>'+pct(a("rS"))+'</b></div></div>');
  sl.push('<div class="k">'+Q[3].k+'</div><h2>'+Q[3].t+'</h2><div class="quote">„'+esc(d.a.satz||"…")+'“</div><div class="sub" style="margin-top:4vh"><b style="color:var(--paper)">Optimistisch:</b> '+esc(d.a.haken||"–")+'<br><b style="color:var(--paper)">Brutto → netto:</b> '+pct(a("abzug"))+' Abzug</div>');
  return sl}
@@ -239,11 +239,11 @@ function drawBeamer(err){var keys=Object.keys(G).sort();
  h+='<p class="lead">'+keys.length+' Gruppe(n) haben gesendet. Antippen zum Präsentieren. <span class="pill">aktualisiert alle 5 Sekunden'+(err?' · keine Verbindung':'')+'</span></p><div class="grid">';
  keys.forEach(function(k){var d=G[k];h+='<button class="tile" data-g="'+esc(k)+'"><b>'+esc(d.grp)+'</b><span>Scalable unterstellt</span><div class="n">'+pct(num(d.a.rendite))+'</div><span>Rente ohne Rendite: '+eur(num(d.a.r0))+'</span></button>'});
  if(!keys.length)h+='<div class="tile"><b>Noch keine Ergebnisse</b><span>Die Gruppen senden am Ende mit „An die Leinwand senden“.</span></div>';
- h+='</div><table class="cmp"><tr><th>Gruppe</th><th>Ins Depot / Monat</th><th>Rendite Ansparen</th><th>Kapital bei 6 %</th><th>Rente ohne Rendite</th><th>Rendite Rente</th><th>Rente 3 %</th></tr>';
+ h+='</div><table class="cmp"><tr><th>Gruppe</th><th>Ins Depot / Jahr</th><th>Rendite Ansparen</th><th>ohne Steuervorteil</th><th>Rente ohne Rendite</th><th>Rendite Rente</th><th>Rente 3 %</th></tr>';
  keys.forEach(function(k){var a=function(x){return num(G[k].a[x])};h+='<tr><td><b>'+esc(G[k].grp)+'</b></td><td>'+eur(a("gesamt"),2)+'</td><td>'+pct(a("rendite"))+'</td><td>'+eur(a("ohneEr"))+'</td><td>'+eur(a("r0"))+'</td><td>'+pct(a("rS"))+'</td><td>'+eur(a("r3"))+'</td></tr>'});
- if(SOL)h+='<tr class="sol"><td>Lösung</td><td>'+eur(EXP.gesamt,2)+'</td><td>7,5 %</td><td>'+eur(EXP.ohneEr)+'</td><td>'+eur(EXP.r0)+'</td><td>≈ 6,7 %</td><td>'+eur(EXP.r3)+'</td></tr>';
+ if(SOL)h+='<tr class="sol"><td>Lösung</td><td>'+eur(EXP.gesamt,2)+'</td><td>7,5 %</td><td>'+eur(EXP.ohneEr)+'</td><td>'+eur(EXP.r0)+'</td><td>7,5 %</td><td>'+eur(EXP.r3)+'</td></tr>';
  h+='</table><p style="margin-top:20px"><button class="btn sec" id="sol">'+(SOL?'Lösung ausblenden':'Lösung einblenden')+'</button> <button class="btn sec" id="clr">Neue Runde (alte Ergebnisse ausblenden)</button></p>';
- if(SOL)h+='<p class="hint" style="margin-top:14px">Lösung: 150 € + 45 € Zulage = 195 € im Monat ins Depot (Rückerstattung aufs Girokonto) · × Faktor 2.399 (7,5 %, 37 Jahre) = 467.808 € · mit Rückerstattung zusätzlich angelegt 567.127 € · Rente: 469.897 € ÷ 216 = 2.175 €, Scalable rechnet in der Rente mit ≈ 6,7 % (3.750 €), mit 3 % 2.818 € · Brutto→netto: 25 % Abzug. Beispielrechnungen, keine Prognose.</p></div>';
+ if(SOL)h+='<p class="hint" style="margin-top:14px">Lösung: 1.800 € + 540 € Zulage + 325,80 € Steuervorteil = 2.665,80 € im Jahr · 1.800 × 180,33 + 865,80 × 166,82 + 865,80 = 469.897 € (7,5 %, jährlich, Förderung im Folgejahr) · ohne Steuervorteil 415.221 € · Rente: 469.897 € ÷ 216 = 2.175 €, mit 7,5 % in der Rente 3.753 €, mit 3 % 2.764 € · Brutto→netto: 25 % Abzug. Beispielrechnungen, keine Prognose.</p></div>';
  $("#app").innerHTML=h;
  document.querySelectorAll("[data-g]").forEach(function(b){b.onclick=function(){present(G[b.dataset.g])}});
  $("#sol").onclick=function(){SOL=!SOL;drawBeamer()};
